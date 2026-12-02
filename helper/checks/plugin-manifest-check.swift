@@ -241,6 +241,28 @@ struct PluginManifestCheck {
         check("包脚本：外面套 tell application id", PluginScriptPolicy.wrapped("a\nb", bundleID: "com.x.y")
               == ["tell application id \"com.x.y\"", "a", "b", "end tell"])
 
+        // App 插件的本机 socket（2026-12-02）：只许 ~/Library/Application Support 下的 .sock，防插件去连 docker.sock 这类
+        func socket(_ list: String) -> String { withApp(#"{"bundleId":"com.x.y","sockets":\#(list)}"#) }
+        if case .success(let m) = parse(socket(#"["~/Library/Application Support/Muxy Dev/agents.sock","~/Library/Application Support/Muxy Dev/agents.sock"]"#)) {
+            check("socket 放行、重复的只留一个", m.app?.sockets == ["~/Library/Application Support/Muxy Dev/agents.sock"])
+        } else {
+            check("socket 放行", false)
+        }
+        check("没写 sockets 是空的", (try? parse(withApp(#"{"bundleId":"com.x.y"}"#)).get())?.app?.sockets == [])
+        for (name, path) in [("系统目录", "/var/run/docker.sock"), ("绝对路径伪装", "/Users/me/Library/Application Support/x.sock"),
+                             ("别的家目录位置", "~/.docker/run/docker.sock"), ("往上跳", "~/Library/Application Support/../../.docker/docker.sock"),
+                             ("当前目录段", "~/Library/Application Support/./x.sock"), ("空段", "~/Library/Application Support//x.sock"),
+                             ("不是 .sock", "~/Library/Application Support/x/agents"), ("只有根目录", "~/Library/Application Support/.sock"), ("直接放在根目录", "~/Library/Application Support/x.sock"),
+                             ("文件名只有后缀", "~/Library/Application Support/x/.sock"),
+                             ("反斜杠", "~/Library/Application Support/a\\b.sock")] {
+            check("socket 拦下：\(name)", problem(socket("[\"\(path)\"]")) != nil, path)
+        }
+        check("socket 不是字符串拦下", problem(socket("[1]")) != nil)
+        check("socket 超过 4 个拦下", problem(socket("[" + (1...5).map { "\"~/Library/Application Support/a/\($0).sock\"" }.joined(separator: ",") + "]")) != nil)
+        check("展开到家目录下", PluginApp.expandSocket("~/Library/Application Support/Muxy Dev/agents.sock")
+              == NSHomeDirectory() + "/Library/Application Support/Muxy Dev/agents.sock")
+        check("不合规的不展开", PluginApp.expandSocket("/var/run/docker.sock") == nil)
+
         if failures == 0 { print("全部通过") } else { fatalError("\(failures) 条没过") }
     }
 }

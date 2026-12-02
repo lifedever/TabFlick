@@ -301,7 +301,7 @@ struct PluginLink: Equatable {
     }
 }
 
-/// App 插件对应的那个 App（manifest 的 `"app": {"bundleId", "schemes", "scripts"}`）。外部输入，每一项都要验：
+/// App 插件对应的那个 App（manifest 的 `"app": {"bundleId", "schemes", "scripts", "sockets"}`）。外部输入，每一项都要验：
 /// 它决定了插件能指挥谁、能打开什么、能跑什么脚本。
 ///
 /// 安全边界（用户 2026-11-26：「商店里面的插件一定要保证安全，防止病毒」）：
@@ -309,14 +309,38 @@ struct PluginLink: Equatable {
 /// - 网址只认这里声明的 scheme，运行时还要核对确实是那个 App 自己登记的，并且交给它打开。
 /// - AppleScript 只能是这里写死的几段（跟着 manifest 一起过 sha256），插件的 JS 只能按名字调，不能现拼；
 ///   TabFlick 自己包上 `tell application id "<bundleId>"`，正文里不许出现跳出这个 App 的写法（`PluginScriptPolicy`）。
+/// - 本机 socket 只认这里声明的、在 `~/Library/Application Support/` 下的路径（2026-12-02，Muxy 插件读 Agent 列表）；
+///   连上后运行时还要核对对端进程属于这个 App（`PluginSocket`），不是就断开。插件拿它连不了别的本机服务。
 struct PluginApp: Equatable {
     let bundleID: String
     let schemes: [String]
     /// 名字 → 正文（不含外面那层 tell）
     let scripts: [String: String]
+    /// 能说话的本机 socket，按 manifest 原样存（`~/Library/Application Support/…`），用时再展开
+    var sockets: [String] = []
 
     nonisolated static let maxSchemes = 4
     nonisolated static let maxScripts = 20
+    nonisolated static let maxSockets = 4
+    nonisolated static let socketRoot = "~/Library/Application Support/"
+
+    /// socket 路径：`~/Library/Application Support/<App 自己的目录>/…/<名字>.sock`，每段非空、不是 `.` / `..`、
+    /// 没有控制字符和反斜杠，最长 200。直接放在 Application Support 下的不收：那不是哪个 App 自己的地方。
+    nonisolated static func isValidSocket(_ path: String) -> Bool {
+        guard path.count <= 200, path.hasPrefix(socketRoot), path.hasSuffix(".sock") else { return false }
+        let parts = path.dropFirst(socketRoot.count).split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count >= 2, let name = parts.last, name.count > ".sock".count else { return false }
+        return parts.allSatisfy { part in
+            !part.isEmpty && part != "." && part != ".."
+                && !part.unicodeScalars.contains { $0.properties.generalCategory == .control || $0 == "\\" }
+        }
+    }
+
+    /// 声明的路径换成本机的绝对路径（家目录按 `NSHomeDirectory()`，校验程序用 CFFIXED_USER_HOME 指走）。
+    nonisolated static func expandSocket(_ path: String) -> String? {
+        guard isValidSocket(path) else { return nil }
+        return NSHomeDirectory() + "/" + path.dropFirst(2)
+    }
 
     /// bundle id：字母、数字、连字符，用点分成至少两段，最长 155。苹果自己的（com.apple.）不收。
     nonisolated static func isValidBundleID(_ id: String) -> Bool {
@@ -361,7 +385,14 @@ struct PluginApp: Equatable {
                 scripts[name] = text
             }
         }
-        return .success(PluginApp(bundleID: id, schemes: schemes, scripts: scripts))
+        var sockets: [String] = []
+        for item in (json["sockets"] as? [Any]) ?? [] {
+            guard let path = item as? String, isValidSocket(path), sockets.count < maxSockets else {
+                return .failure(.badApp("socket \(String(describing: item).prefix(60))"))
+            }
+            if !sockets.contains(path) { sockets.append(path) }
+        }
+        return .success(PluginApp(bundleID: id, schemes: schemes, scripts: scripts, sockets: sockets))
     }
 }
 

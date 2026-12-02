@@ -83,6 +83,16 @@ def check_app(name, manifest, main_source):
                 "javascript", "mailto", "tel", "sms", "facetime", "itms", "macappstore") \
                 or scheme.startswith(("x-apple", "com.apple")):
             sys.exit(f"✗ {name}: app.schemes 里有不收的 scheme：{scheme!r}")
+    sockets = app.get("sockets", [])
+    root = "~/Library/Application Support/"
+    if not isinstance(sockets, list) or len(sockets) > 4:
+        sys.exit(f"✗ {name}: app.sockets 最多 4 个")
+    for path in sockets:
+        parts = path[len(root):].split("/") if isinstance(path, str) and path.startswith(root) else []
+        if not isinstance(path, str) or len(path) > 200 or not path.endswith(".sock") or len(parts) < 2 \
+                or len(parts[-1]) <= len(".sock") or any(p in ("", ".", "..") for p in parts) \
+                or any(ord(c) < 32 or c in "\\\x7f" for c in path):
+            sys.exit(f"✗ {name}: app.sockets 里有不收的路径（只许 {root}<目录>/…/<名字>.sock）：{path!r}")
     scripts = app.get("scripts", {})
     if scripts and manifest.get("hosts"):
         sys.exit(f"✗ {name}: 能跑脚本的插件不许联网（hosts 必须是空的）")

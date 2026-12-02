@@ -6,6 +6,7 @@
 //     && CFFIXED_USER_HOME=/tmp/x /tmp/runtimecheck
 // 加 CHECK_NETWORK=1 再跑两条真联网的（腾讯行情的 GBK 解码、跳到别的主机的重定向被拦）。
 
+import AppKit
 import Foundation
 
 @main
@@ -65,7 +66,7 @@ struct PluginRuntimeCheck {
         check("异常之后还能接着调", (call(basic, "add", [1, 1]).value as? NSNumber)?.intValue == 2)
         check("locale", call(basic, "locale").value as? String == "zh")
         // 插件靠它判断能不能给多层列表、走秒的钟（老版本没有这一项）
-        check("features", call(basic, "features").value as? String == "enter,clock,app")
+        check("features", call(basic, "features").value as? String == "enter,clock,app,appSocket")
         check("setTimeout", call(basic, "wait").value as? String == "done")
 
         // 加载失败
@@ -192,6 +193,77 @@ struct PluginRuntimeCheck {
         check("没写死的脚本名拒绝（不会去跑）", (call(amp, "script", ["nope"]).value as? String)?.hasPrefix("rejected:blocked") == true)
         RunLoop.main.run(until: Date().addingTimeInterval(0.1))
         check("拦下的网页没交出去", webOpened.map(\.absoluteString) == ["https://example.com"], "\(webOpened)")
+
+        // App 插件和自己 App 的本机 socket（2026-12-02）：只认声明的路径；连上先认人，对端不是声明的 App 就断开、一个字都不发
+        // 测试服务往已经被客户端关掉的连接写回包时别被 SIGPIPE 杀掉（认人失败时客户端直接断开）
+        signal(SIGPIPE, SIG_IGN)
+        let socketDir = NSHomeDirectory() + "/Library/Application Support/Check"
+        try? FileManager.default.createDirectory(atPath: socketDir, withIntermediateDirectories: true)
+        let socketPath = socketDir + "/test.sock"
+        unlink(socketPath)
+        let server = Darwin.socket(AF_UNIX, SOCK_STREAM, 0)
+        var serverAddress = sockaddr_un()
+        serverAddress.sun_family = sa_family_t(AF_UNIX)
+        withUnsafeMutableBytes(of: &serverAddress.sun_path) { raw in
+            let bytes = Array(socketPath.utf8)
+            raw.copyBytes(from: bytes)
+            raw[bytes.count] = 0
+        }
+        let bound = withUnsafePointer(to: &serverAddress) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(server, $0, socklen_t(MemoryLayout<sockaddr_un>.size)) }
+        }
+        check("校验用的 socket 起得来", bound == 0 && listen(server, 4) == 0, String(cString: strerror(errno)))
+        let receivedLock = NSLock()
+        var received: [String] = []
+        Thread.detachNewThread {
+            while true {
+                let client = accept(server, nil, nil)
+                if client < 0 { return }
+                var data = Data()
+                var buffer = [UInt8](repeating: 0, count: 4096)
+                while true {
+                    let count = read(client, &buffer, buffer.count)
+                    if count <= 0 { break }
+                    data.append(buffer, count: count)
+                }
+                let text = String(decoding: data, as: UTF8.self)
+                receivedLock.lock(); received.append(text); receivedLock.unlock()
+                let reply = Data(("echo:" + text).utf8)
+                _ = reply.withUnsafeBytes { write(client, $0.baseAddress, reply.count) }
+                close(client)
+            }
+        }
+        defer { close(server); unlink(socketPath) }
+        let socketProbe = """
+            tabflick.register({
+              features: () => tabflick.features.join(","),
+              ask: (path, body) => tabflick.app.request(path, body).then((text) => "ok:" + text, (e) => "rejected:" + e),
+            })
+            """
+        let declared = #"{"bundleId":"com.example.app","sockets":["~/Library/Application Support/Check/test.sock","~/Library/Application Support/Check/none.sock"]}"#
+        var trusting = JSPluginRuntime.Bridge()
+        trusting.peerBundleID = { _ in "com.example.app" }
+        let talk = appRuntime(socketProbe, app: declared, bridge: trusting)
+        let echoed = call(talk, "ask", ["~/Library/Application Support/Check/test.sock", ["verb": "agents.list"]]).value as? String
+        check("声明过的 socket、对端是那个 App：对象按 JSON 发、收回包", echoed == #"ok:echo:{"verb":"agents.list"}"#,
+              String(describing: echoed))
+        check("字符串原样发", call(talk, "ask", ["~/Library/Application Support/Check/test.sock", "ping"]).value as? String
+              == "ok:echo:ping")
+        check("没声明的路径拒绝", (call(talk, "ask", ["~/Library/Application Support/Check/other.sock", "x"]).value as? String)?
+              .hasPrefix("rejected:blocked") == true)
+        check("没人监听是 not running", call(talk, "ask", ["~/Library/Application Support/Check/none.sock", "x"]).value as? String
+              == "rejected:not running")
+        check("没东西可发拒绝", call(talk, "ask", ["~/Library/Application Support/Check/test.sock"]).value as? String
+              == "rejected:bad request body")
+        let strict = appRuntime(socketProbe, app: declared)
+        check("对端不是声明的 App 拒绝（校验程序自己不在 .app 里）",
+              call(strict, "ask", ["~/Library/Application Support/Check/test.sock", "secret"]).value as? String
+              == "rejected:blocked: not the app")
+        receivedLock.lock(); let heard = received; receivedLock.unlock()
+        check("认人没过时一个字都没发", !heard.contains("secret"), "\(heard)")
+        check("不在 App 里的进程认不出 App", PluginSocket.appBundleID(of: getpid()) == nil)
+        let finder = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first?.processIdentifier
+        check("App 里的进程认得出 App（访达）", finder.map { PluginSocket.appBundleID(of: $0) == "com.apple.finder" } ?? true)
 
         if failures == 0 { print("全部通过") } else { fatalError("\(failures) 条没过") }
     }

@@ -168,7 +168,8 @@ enum SearchRow: Identifiable {
         // 最近文件按类型取图标，不碰文件本身（文稿、下载受隐私保护，读它可能弹授权框，见 RecentFiles.swift）
         case .file(let f):       return "type:" + f.contentType
         case .command(.primary, let target): return target.favIconUrl
-        case .action, .command, .pluginItem, .pluginAction: return ""
+        case .pluginItem(let r): return r.appPath.map { "file:" + $0 } ?? ""
+        case .action, .command, .pluginAction: return ""
         }
     }
 
@@ -3304,8 +3305,13 @@ private struct SearchRowIcon: View {
     private var content: some View {
         switch row {
         case .pluginItem(let r):
-            PluginTextTile(text: r.iconText ?? String(r.title.prefix(1)), tint: PluginTint.color(r.iconTint ?? "gray"),
-                           side: tileSide)
+            if r.appPath != nil, let icon {
+                Image(nsImage: icon.image).resizable().interpolation(.high).scaledToFit()
+                    .frame(width: appSide, height: appSide)
+            } else {
+                PluginTextTile(text: r.iconText ?? String(r.title.prefix(1)), tint: PluginTint.color(r.iconTint ?? "gray"),
+                               side: tileSide)
+            }
         case .pluginAction(let action, _):
             ActionTile(symbol: action.symbol ?? "circle.fill", tint: action.destructive ? .red : .gray, side: tileSide)
         case .command(let command, let target):

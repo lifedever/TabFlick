@@ -130,7 +130,7 @@ tabflick.register({
 
 ## App 插件
 
-给某个第三方 App 加几条命令（CleanShot X 的截图、Amphetamine 的开始会话），在搜索面板里打字直接命中，菜单栏里点一下执行。只能做 App 自己公开的接口能做的事：它登记的网址（`cleanshot://…`），或者它的 AppleScript 命令。
+给某个第三方 App 加几条命令（CleanShot X 的截图、Amphetamine 的开始会话），在搜索面板里打字直接命中，菜单栏里点一下执行；或者列出 App 里的东西（Muxy 正在跑的 Agent）。只能做 App 自己公开的接口能做的事：它登记的网址（`cleanshot://…`）、它的 AppleScript 命令，或者它自己开的本机 socket。
 
 ```json
 "app": {
@@ -161,6 +161,7 @@ tabflick.register({
 - `app.scripts`：固定的 AppleScript，名字 → 正文，最多 20 段，每段最长 2000 个字。TabFlick 给正文包上 `tell application id "<bundleId>"` 再执行，所以**正文只写那个 App 自己的命令**和简单的流程（`if` / `return`）。插件只能按名字调（`tabflick.app.runScript("start")`），**不能在运行时拼脚本**。
 - 脚本里不许出现能跳出那个 App、碰本机、或者弹框骗用户输入的写法：`tell`、`application`、`me` / `my`、`do shell script`、`run` / `load` / `store script`、`path to`、`file`、`read` / `write`、`open location`、`display dialog`、原始事件 `«»`、竖线标识符 `|x|`、反斜杠，以及任何非 ASCII 字符。按词拦，字符串里的也算。完整的词表在 `helper/Sources/tabflick/PluginManifest.swift` 的 `PluginScriptPolicy`。
 - **有 `scripts` 的插件不能联网**：`hosts` 必须是空的，`tabflick.openURL` 也不能用。脚本从 App 里读到的东西没有出口。
+- `app.sockets`：App 自己开的本机 socket，最多 4 个，只许 `~/Library/Application Support/<目录>/…/<名字>.sock`（`~` 开头，至少一级目录，不含 `..`）。插件用 `tabflick.app.request(socket, body)` 和它说话：一个请求一条连接，TabFlick 写完就关写端，读到对方关闭为止。**连上后 TabFlick 先核对对端进程属于 `app.bundleId` 那个 App，不是就断开、一个字都不发**，所以插件连不了别的本机服务。需要 TabFlick 0.29.1（`tabflick.features` 里有 `"appSocket"`），manifest 写上 `minAppVersion`。参考 `muxy`。
 - `commands`：最多 30 条。`id` 小写字母开头，小写字母、数字、`-`，和插件 id 拼成 `<插件>.<命令>`，用户设的关键词、搜索记忆都按它存，**发布后别改**。`title` 多语言，`keywords` 是别的叫法（另一种语言、拼音首字母），`symbol` 是菜单和设置页那一行的 SF Symbol。
 - 命令挂在 App 名下：App 没装时搜索面板里不出现；行首画那个 App 的图标，副标题写 App 名，App 的 ⌘↩ 里也列。回车调插件的 `command(id)`。
 - 有 `commands` 又写了 `"menu": true` 的，菜单栏二级菜单就是这些命令，点一下调 `command(id)`，TabFlick 自己画，不调 `menu()`。
@@ -244,6 +245,7 @@ tabflick.register({
 ```
 
 - 一份列表最多 60 行，文字最长 120 个字，认不出的字段丢掉。
+- App 插件的行不给 `icon` 时，行首画那个 App 的图标（App 装着时；同它的命令行）。
 - `actions` 第一个是回车做的事，最多 10 个。`symbol` 是 SF Symbol 名。`destructive` 标红排最后；`stay` 做完面板不关、列表重新取一次（加入 / 移出自选）；`clear` 做完清空输入、回到列表首页，游标落在这一行（搜到了加进自选之后回到自选）；`enter` 不调 `perform`，而是进这一行的下一层（见「多层列表」）。不带 `stay`、`enter` 的动作先关面板再做（打开网页）。
 - `clock` 是 IANA 时区名，认不出的当没写。为了老版本的 TabFlick（`tabflick.features` 里没有 `"clock"`），`value` 里照样写一个时间。
 
@@ -283,7 +285,7 @@ tabflick.register({
 | API | 说明 |
 |---|---|
 | `tabflick.locale` | 界面语言：`zh` `zh-Hant` `en` `ja` `ko` `es` `fr` `de` |
-| `tabflick.features` | 这个版本的 TabFlick 认哪些后来加的能力：`"enter"`（多层列表）、`"clock"`（行尾走秒的钟）、`"app"`（App 插件）。老版本没有这一项，用之前先判断 |
+| `tabflick.features` | 这个版本的 TabFlick 认哪些后来加的能力：`"enter"`（多层列表）、`"clock"`（行尾走秒的钟）、`"app"`（App 插件）、`"appSocket"`（`app.sockets` 和 `app.request`）。老版本没有这一项，用之前先判断 |
 | `tabflick.fetch(url, {method, headers, body, encoding})` | 返回 `Promise<{status, text}>`。只能去 `hosts` 里的主机（重定向也算），只走 https；`method` 只认 GET / POST；`encoding: "gbk"` 按 GBK 解码；`Host`、`Cookie` 头会被丢掉。单次请求 8 秒超时，响应最大 4 MB |
 | `tabflick.storage.get(key)` / `set(key, value)` / `remove(key)` | 插件自己的存储，按 JSON 的规则存（函数、`undefined` 存不进去），整份最多 1 MB。更新插件不丢，卸载时用户可以选择留着 |
 | `tabflick.settings.get(key)` | 读 manifest 里声明的设置项。文本框没填是空串 |
@@ -293,6 +295,7 @@ tabflick.register({
 | `tabflick.openSettings()` | 打开设置里这个插件的那一页（没填 Key 时引导用户去填） |
 | `tabflick.app.open(url, {activate})` | App 插件：把网址交给那个 App 打开，scheme 必须在 `app.schemes` 里。`activate` 默认 `true`；截图这类传 `false`，不然前台窗口在截图那一刻就失焦了。返回 `false` = 被拦下 |
 | `tabflick.app.runScript(name)` | App 插件：跑 `app.scripts` 里那一段，返回 `Promise<输出>`。没授权以 `"not permitted"` 拒绝，别的失败以 osascript 的报错拒绝 |
+| `tabflick.app.request(socket, body)` | App 插件：和 `app.sockets` 里那个 socket 说一次话，返回 `Promise<回包文本>`。`body` 是字符串或能转成 JSON 的对象，最大 64 KB；回包最大 4 MB，收发各 2 秒超时，同时最多 2 个。App 没开以 `"not running"` 拒绝，对端不是那个 App 以 `"blocked: not the app"` 拒绝 |
 | `console.log` / `console.error` | 写进 TabFlick 的日志 |
 | `setTimeout(fn, ms)` | 最长 60 秒 |
 

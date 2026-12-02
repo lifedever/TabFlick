@@ -1,10 +1,11 @@
+import Darwin
 import Foundation
 import JavaScriptCore
 
 // JS 插件的运行时（2026-11-06）：每个插件一个 JSContext，跑在自己的串行队列上，用到时才建（不用不占内存）。
 //
 // 插件能用的只有 `tabflick` 这个对象上的几样（register / fetch / storage / settings / toast / copy / openURL / openSettings / locale），
-// 声明了 App 的插件多一个 `tabflick.app`（open / runScript，见下面），加 console 和 setTimeout。界面上的副作用（toast、拷贝、打开网址）由外面注入（`Bridge`），这个文件只依赖
+// 声明了 App 的插件多一个 `tabflick.app`（open / runScript / request，见下面），加 console 和 setTimeout。界面上的副作用（toast、拷贝、打开网址）由外面注入（`Bridge`），这个文件只依赖
 // Foundation 和 JavaScriptCore，校验程序能单独编它（checks/plugin-runtime-check.swift）。
 //
 // 联网只放行 manifest 里声明的主机（`PluginNetPolicy`），**重定向也要再过一遍**：URLSession 默认自动跟随
@@ -25,6 +26,8 @@ final class JSPluginRuntime: NSObject, @unchecked Sendable {
         var openAppURL: (_ url: URL, _ activate: Bool) -> Void = { _, _ in }
         /// App 插件的脚本没拿到「自动化」授权（-1743）：外面弹 toast 指路
         var scriptDenied: () -> Void = {}
+        /// `app.request` 连上之后，对端进程属于哪个 App（bundle id）。在后台线程上调；校验程序换成桩（它自己不在 .app 里）
+        var peerBundleID: @Sendable (pid_t) -> String? = { PluginSocket.appBundleID(of: $0) }
     }
 
     let manifest: PluginManifest
@@ -47,6 +50,11 @@ final class JSPluginRuntime: NSObject, @unchecked Sendable {
     /// 正在跑的脚本（只在 queue 上碰）。同时最多 `maxConcurrentScripts` 个：插件写错了循环调，不至于开出一堆 osascript
     private var runningScripts = 0
     static let maxConcurrentScripts = 2
+    /// 正在进行的 `app.request`（只在 queue 上碰），同时最多这么多个
+    private var runningRequests = 0
+    static let maxConcurrentRequests = 2
+    /// `app.request` 发出去的内容上限
+    static let maxRequestBytes = 64 << 10
     /// context 现在在不在（校验程序用）
     var isLoaded: Bool { queue.sync { context != nil } }
     private lazy var session: URLSession = {
@@ -60,7 +68,8 @@ final class JSPluginRuntime: NSObject, @unchecked Sendable {
     }()
 
     /// app = 认 manifest 的 `app` 和 `contributes.commands`、有 `tabflick.app`（2026-11-26）
-    static let features = ["enter", "clock", "app"]
+    /// appSocket = 认 `app.sockets`、有 `tabflick.app.request`（2026-12-02）
+    static let features = ["enter", "clock", "app", "appSocket"]
 
     /// 一次同步执行最多跑多久（秒）。异步等网络不算在内。
     static let executionLimit: Double = 2
@@ -286,6 +295,8 @@ final class JSPluginRuntime: NSObject, @unchecked Sendable {
     ///   截图这类要传 false（激活了 App，前台窗口在截图那一刻就失焦了）。返回 false = 被拦下
     /// - `runScript(name)` → Promise<输出>：跑 manifest 里写死的那段脚本，外面包一层 `tell application id`。
     ///   没授权时 TabFlick 自己弹 toast 指路，Promise 以 "not permitted" 拒绝；别的失败以 osascript 的报错拒绝
+    /// - `request(socket, body)` → Promise<回包文本>：和 manifest `app.sockets` 里声明的本机 socket 说一次话
+    ///   （body 是字符串或能转成 JSON 的对象）。对端进程不属于这个 App 就断开，以 "blocked: not the app" 拒绝
     private func appAPI(_ context: JSContext, _ app: PluginApp) -> JSValue {
         let object = JSValue(newObjectIn: context)!
         let id = manifest.id
@@ -307,7 +318,58 @@ final class JSPluginRuntime: NSObject, @unchecked Sendable {
         object.setObject(open, forKeyedSubscript: "open" as NSString)
         let runScript: @convention(block) (String) -> JSValue? = { [weak self] name in self?.runScript(name, app) }
         object.setObject(runScript, forKeyedSubscript: "runScript" as NSString)
+        let request: @convention(block) (String, JSValue?) -> JSValue? = { [weak self] socket, body in
+            self?.request(socket, body, app)
+        }
+        object.setObject(request, forKeyedSubscript: "request" as NSString)
         return object
+    }
+
+    private func request(_ socket: String, _ body: JSValue?, _ app: PluginApp) -> JSValue? {
+        guard let context = JSContext.current() else { return nil }
+        let id = manifest.id
+        let peerBundleID = bridge.peerBundleID
+        // 没传是 JS 的 undefined（不是 nil）；对象按 JSON 发
+        var text: String?
+        if let body, body.isString {
+            text = body.toString()
+        } else if let body, body.isObject, let object = body.toObject(), JSONSerialization.isValidJSONObject(object),
+                  let data = try? JSONSerialization.data(withJSONObject: object) {
+            text = String(data: data, encoding: .utf8)
+        }
+        return JSValue(newPromiseIn: context) { [weak self] resolve, reject in
+            guard let self else { return }
+            guard app.sockets.contains(socket), let path = PluginApp.expandSocket(socket) else {
+                log("🧩 [\(id)] app.request blocked: \(socket.prefix(80))")
+                reject?.call(withArguments: ["blocked: not in app.sockets"])
+                return
+            }
+            guard let text, text.utf8.count <= Self.maxRequestBytes else {
+                reject?.call(withArguments: ["bad request body"])
+                return
+            }
+            guard self.runningRequests < Self.maxConcurrentRequests else {
+                reject?.call(withArguments: ["busy"])
+                return
+            }
+            self.runningRequests += 1
+            let bundleID = app.bundleID
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+                let result = PluginSocket.exchange(path: path, body: Data(text.utf8), bundleID: bundleID,
+                                                   limit: Self.maxResponseBytes, peerBundleID: peerBundleID)
+                guard let self else { return }
+                self.queue.async {
+                    self.runningRequests -= 1
+                    switch result {
+                    case .success(let data):
+                        resolve?.call(withArguments: [String(decoding: data, as: UTF8.self)])
+                    case .failure(let failure):
+                        if failure.reason.hasPrefix("blocked") { log("🧩 [\(id)] app.request \(failure.reason)") }
+                        reject?.call(withArguments: [failure.reason])
+                    }
+                }
+            }
+        }
     }
 
     private func runScript(_ name: String, _ app: PluginApp) -> JSValue? {
@@ -495,5 +557,84 @@ extension JSPluginRuntime: URLSessionTaskDelegate {
             return
         }
         completionHandler(request)
+    }
+}
+
+// MARK: - App 插件的本机 socket
+
+/// `tabflick.app.request` 的收发：连上 → 核对对端进程属于声明的 App → 写完关写端 → 读到对方关闭。
+/// 一个请求一条连接，和 Muxy 的 `agents.sock`（同它的 `app.sock`）一个规矩。
+enum PluginSocket {
+    struct Failure: Error {
+        let reason: String
+    }
+
+    /// 收、发各自最多等这么久（秒）
+    static let timeout = 2
+
+    static func exchange(path: String, body: Data, bundleID: String, limit: Int,
+                         peerBundleID: (pid_t) -> String?) -> Result<Data, Failure> {
+        let fd = socket(AF_UNIX, SOCK_STREAM, 0)
+        guard fd >= 0 else { return .failure(Failure(reason: "socket failed")) }
+        defer { close(fd) }
+        var wait = timeval(tv_sec: timeout, tv_usec: 0)
+        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &wait, socklen_t(MemoryLayout<timeval>.size))
+        setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &wait, socklen_t(MemoryLayout<timeval>.size))
+        var quiet: Int32 = 1
+        setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &quiet, socklen_t(MemoryLayout<Int32>.size))
+
+        var address = sockaddr_un()
+        address.sun_family = sa_family_t(AF_UNIX)
+        let bytes = Array(path.utf8)
+        guard bytes.count < MemoryLayout.size(ofValue: address.sun_path) else { return .failure(Failure(reason: "path too long")) }
+        withUnsafeMutableBytes(of: &address.sun_path) { raw in
+            raw.copyBytes(from: bytes)
+            raw[bytes.count] = 0
+        }
+        address.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
+        let connected = withUnsafePointer(to: &address) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
+            }
+        }
+        guard connected == 0 else { return .failure(Failure(reason: "not running")) }
+
+        // 先认人再说话：路径谁都能占（App 没开时别的进程可以在那里监听），只信声明的那个 App
+        var pid: pid_t = 0
+        var size = socklen_t(MemoryLayout<pid_t>.size)
+        guard getsockopt(fd, SOL_LOCAL, LOCAL_PEERPID, &pid, &size) == 0,
+              peerBundleID(pid)?.lowercased() == bundleID.lowercased() else {
+            return .failure(Failure(reason: "blocked: not the app"))
+        }
+
+        var sent = 0
+        while sent < body.count {
+            let wrote = body.withUnsafeBytes { Darwin.write(fd, $0.baseAddress! + sent, body.count - sent) }
+            guard wrote > 0 else { return .failure(Failure(reason: "write failed")) }
+            sent += wrote
+        }
+        shutdown(fd, SHUT_WR)
+
+        var reply = Data()
+        var buffer = [UInt8](repeating: 0, count: 64 * 1024)
+        while true {
+            let got = Darwin.read(fd, &buffer, buffer.count)
+            if got == 0 { return .success(reply) }
+            guard got > 0 else { return .failure(Failure(reason: "no reply")) }
+            reply.append(buffer, count: got)
+            if reply.count > limit { return .failure(Failure(reason: "response too large")) }
+        }
+    }
+
+    /// 进程所在的 App：从可执行文件往上找最近的 `.app`，读它的 bundle id。不在 App 里的进程是 nil。
+    static func appBundleID(of pid: pid_t) -> String? {
+        var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
+        guard proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 else { return nil }
+        var url = URL(fileURLWithPath: String(cString: buffer))
+        while url.path != "/" {
+            if url.pathExtension == "app" { return Bundle(url: url)?.bundleIdentifier }
+            url.deleteLastPathComponent()
+        }
+        return nil
     }
 }

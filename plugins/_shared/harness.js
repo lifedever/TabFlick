@@ -16,11 +16,13 @@ const plain = (x) => JSON.parse(JSON.stringify(x))
  */
 // features：这个版本的 TabFlick 认哪些后来加的能力（同 JSPluginRuntime.features）；传 null 模拟没有这一项的老版本
 // script(name)：App 插件的 tabflick.app.runScript 怎么回（返回输出、抛错）；不给 = 一律当没授权（"not permitted"）
-function load(dir, { locale = "zh", stored = {}, routes = null, settings = {}, features = ["enter", "clock", "app"], script = null } = {}) {
+// request(socket, body)：App 插件的 tabflick.app.request 怎么回（返回回包文本、抛错）；不给 = 一律当 App 没开（"not running"）
+function load(dir, { locale = "zh", stored = {}, routes = null, settings = {}, features = ["enter", "clock", "app", "appSocket"],
+  script = null, request = null } = {}) {
   const source = fs.readFileSync(path.join(dir, "main.js"), "utf8")
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"))
   const out = { requests: [], opened: [], copied: [], toasts: [], settingsOpened: 0, storage: { ...stored }, handlers: null,
-    appOpened: [], scripts: [] }
+    appOpened: [], scripts: [], appRequests: [] }
   // 同 JSPluginRuntime.appAPI：只有声明了 app 的插件有；网址的 scheme 必须是声明过的，脚本必须是 manifest 里写死的
   const app = manifest.app ? {
     bundleId: manifest.app.bundleId,
@@ -36,6 +38,15 @@ function load(dir, { locale = "zh", stored = {}, routes = null, settings = {}, f
       out.scripts.push(name)
       if (!script) throw "not permitted"
       return script(name)
+    },
+    // 同 JSPluginRuntime.request：只认 manifest 里声明的 socket；对象按 JSON 发
+    request: async (socket, body) => {
+      if (!(manifest.app.sockets || []).includes(socket)) throw "blocked: not in app.sockets"
+      const text = typeof body === "string" ? body : body && typeof body === "object" ? JSON.stringify(body) : null
+      if (text === null) throw "bad request body"
+      out.appRequests.push({ socket, body: text })
+      if (!request) throw "not running"
+      return request(socket, text)
     },
   } : undefined
   const sandbox = {

@@ -142,6 +142,8 @@ struct PluginRow: Equatable {
     /// 行尾画这个时区此刻的钟（时:分:秒，原生每秒走一下），代替 `value`（世界时钟，用户 2026-11-07 要的：
     /// 秒要一直在动）。插件不用每秒被调一次；不认这个字段的老版本照旧显示 `value`
     var clock: TimeZone? = nil
+    /// App 插件的行没给文字图标时画这个 App 的图标（路径；同 App 插件的命令行）。App 没装是 nil
+    var appPath: String? = nil
 
     static let maxSpark = 64
 }

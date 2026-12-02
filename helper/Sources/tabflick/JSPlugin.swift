@@ -108,9 +108,13 @@ final class JSPlugin: Plugin {
 
     func list(_ query: String, scope: String?, _ done: @escaping @MainActor ([PluginRow]?) -> Void) {
         let id = self.id
+        // App 插件的行没给 icon 时画那个 App 的图标（同它的命令行），App 没装就照旧画字
+        let appPath = manifest.app.flatMap { PluginAppSupport.appURL($0.bundleID)?.path }
         // 首页不传第二个参数（插件那边是 undefined），老插件只认一个参数也照样能用
         runtime.call("list", scope.map { [query, $0] } ?? [query]) { value in
-            MainActor.assumeIsolated { done((value as? [Any]).map { JSPluginRows.parse($0, pluginID: id) }) }
+            MainActor.assumeIsolated {
+                done((value as? [Any]).map { JSPluginRows.parse($0, pluginID: id, appPath: appPath) })
+            }
         }
     }
 
@@ -155,7 +159,7 @@ enum JSPluginRows {
     static let maxRows = 60
     static let maxText = 120
 
-    @MainActor static func parse(_ items: [Any], pluginID: String) -> [PluginRow] {
+    @MainActor static func parse(_ items: [Any], pluginID: String, appPath: String? = nil) -> [PluginRow] {
         func text(_ value: Any?, limit: Int = maxText) -> String? {
             let raw: String?
             switch value {
@@ -201,7 +205,8 @@ enum JSPluginRows {
                 iconText: text(icon?["text"], limit: 2), iconTint: icon?["tint"] as? String,
                 actions: actions,
                 // IANA 时区名（Asia/Tokyo）；认不出的当没写，退回 value
-                clock: (item["clock"] as? String).flatMap { $0.count <= 64 ? TimeZone(identifier: $0) : nil }))
+                clock: (item["clock"] as? String).flatMap { $0.count <= 64 ? TimeZone(identifier: $0) : nil },
+                appPath: icon?["text"] == nil ? appPath : nil))
         }
         return rows
     }
