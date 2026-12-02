@@ -1,0 +1,67 @@
+{
+  "id": "muxy",
+  "version": "1.0.0",
+  "name": "Muxy",
+  "summary": {
+    "zh-Hans": "列出 Muxy 里正在跑的 Agent（Claude Code 这类）：最近发给它的话、在哪个项目、在等你还是在干活，回车跳到它的窗格。也可以放进菜单栏。",
+    "zh-Hant": "列出 Muxy 裡正在執行的 Agent（Claude Code 這類）：最近傳給它的話、在哪個專案、在等你還是在工作，按 ↵ 跳到它的窗格。也可以放進選單列。",
+    "en": "Lists the agents running in Muxy, such as Claude Code: what you last sent each one, its project, and whether it needs you or is working. ↵ jumps to its pane. Can also go in the menu bar.",
+    "ja": "Muxy で動いているエージェント（Claude Code など）を一覧表示します。最後に送った内容、プロジェクト、入力待ちか作業中かがわかり、↵ でそのペインに移動します。メニューバーにも置けます。",
+    "ko": "Muxy에서 실행 중인 에이전트(Claude Code 등)를 나열합니다. 마지막으로 보낸 내용, 프로젝트, 입력 대기인지 작업 중인지 보여 주며 ↵로 해당 패널로 이동합니다. 메뉴 막대에도 둘 수 있습니다.",
+    "es": "Muestra los agentes que se ejecutan en Muxy, como Claude Code: lo último que les enviaste, su proyecto y si esperan tu respuesta o están trabajando. ↵ va a su panel. También puede ir en la barra de menús.",
+    "fr": "Liste les agents en cours dans Muxy, comme Claude Code : ce que vous leur avez envoyé en dernier, leur projet et s’ils attendent votre réponse ou travaillent. ↵ ouvre leur panneau. Peut aussi aller dans la barre des menus.",
+    "de": "Listet die in Muxy laufenden Agenten auf, etwa Claude Code: was du zuletzt gesendet hast, das Projekt und ob sie auf dich warten oder arbeiten. ↵ wechselt zu ihrem Bereich. Kann auch in die Menüleiste."
+  },
+  "symbol": "terminal.fill",
+  "tint": "purple",
+  "icon": "icon.svg",
+  "hosts": [],
+  "minAppVersion": "0.29.1",
+  "app": {
+    "bundleId": "com.muxy-beta.app",
+    "schemes": [
+      "muxy-beta"
+    ],
+    "sockets": [
+      "~/Library/Application Support/Muxy Dev/agents.sock"
+    ]
+  },
+  "contributes": {
+    "menu": true,
+    "list": {
+      "title": {
+        "zh-Hans": "Muxy Agent",
+        "en": "Muxy Agent"
+      },
+      "keywords": [
+        "muxy",
+        "agent",
+        "agents",
+        "claude",
+        "codex",
+        "代理",
+        "智能体"
+      ],
+      "placeholder": {
+        "zh-Hans": "搜索 Agent、项目",
+        "zh-Hant": "搜尋 Agent、專案",
+        "en": "Search agents and projects",
+        "ja": "エージェントとプロジェクトを検索",
+        "ko": "에이전트와 프로젝트 검색",
+        "es": "Buscar agentes y proyectos",
+        "fr": "Rechercher des agents et des projets",
+        "de": "Agenten und Projekte suchen"
+      },
+      "empty": {
+        "zh-Hans": "Muxy 里没有在跑的 Agent",
+        "zh-Hant": "Muxy 裡沒有在執行的 Agent",
+        "en": "No agents running in Muxy",
+        "ja": "Muxy で動いているエージェントはありません",
+        "ko": "Muxy에서 실행 중인 에이전트 없음",
+        "es": "No hay agentes en ejecución en Muxy",
+        "fr": "Aucun agent en cours dans Muxy",
+        "de": "In Muxy laufen keine Agenten"
+      }
+    }
+  }
+}

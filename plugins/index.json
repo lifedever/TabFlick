@@ -232,6 +232,44 @@
    ]
   },
   {
+   "id": "muxy",
+   "version": "1.0.0",
+   "name": "Muxy",
+   "summary": {
+    "zh-Hans": "列出 Muxy 里正在跑的 Agent（Claude Code 这类）：最近发给它的话、在哪个项目、在等你还是在干活，回车跳到它的窗格。也可以放进菜单栏。",
+    "zh-Hant": "列出 Muxy 裡正在執行的 Agent（Claude Code 這類）：最近傳給它的話、在哪個專案、在等你還是在工作，按 ↵ 跳到它的窗格。也可以放進選單列。",
+    "en": "Lists the agents running in Muxy, such as Claude Code: what you last sent each one, its project, and whether it needs you or is working. ↵ jumps to its pane. Can also go in the menu bar.",
+    "ja": "Muxy で動いているエージェント（Claude Code など）を一覧表示します。最後に送った内容、プロジェクト、入力待ちか作業中かがわかり、↵ でそのペインに移動します。メニューバーにも置けます。",
+    "ko": "Muxy에서 실행 중인 에이전트(Claude Code 등)를 나열합니다. 마지막으로 보낸 내용, 프로젝트, 입력 대기인지 작업 중인지 보여 주며 ↵로 해당 패널로 이동합니다. 메뉴 막대에도 둘 수 있습니다.",
+    "es": "Muestra los agentes que se ejecutan en Muxy, como Claude Code: lo último que les enviaste, su proyecto y si esperan tu respuesta o están trabajando. ↵ va a su panel. También puede ir en la barra de menús.",
+    "fr": "Liste les agents en cours dans Muxy, comme Claude Code : ce que vous leur avez envoyé en dernier, leur projet et s’ils attendent votre réponse ou travaillent. ↵ ouvre leur panneau. Peut aussi aller dans la barre des menus.",
+    "de": "Listet die in Muxy laufenden Agenten auf, etwa Claude Code: was du zuletzt gesendet hast, das Projekt und ob sie auf dich warten oder arbeiten. ↵ wechselt zu ihrem Bereich. Kann auch in die Menüleiste."
+   },
+   "symbol": "terminal.fill",
+   "tint": "purple",
+   "icon": "icon.svg",
+   "hosts": [],
+   "minAppVersion": "0.29.1",
+   "app": "com.muxy-beta.app",
+   "files": [
+    {
+     "path": "icon.svg",
+     "size": 373,
+     "sha256": "ad996cc601e379d52d130c76a00ba46a848010e9c193dfc9c5932914543771fe"
+    },
+    {
+     "path": "main.js",
+     "size": 6100,
+     "sha256": "00e4688a8036fdbf3ddc6af4fb5e2a278ae0ae3bcfae4519b910d1759f735a09"
+    },
+    {
+     "path": "manifest.json",
+     "size": 3397,
+     "sha256": "e0e8a6821d788cd88b5596d00c4cbab66c21d9502f88cea72f23ab2c43afa207"
+    }
+   ]
+  },
+  {
    "id": "stocks",
    "version": "1.0.2",
    "name": {
