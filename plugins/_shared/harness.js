@@ -17,12 +17,62 @@ const plain = (x) => JSON.parse(JSON.stringify(x))
 // features：这个版本的 TabFlick 认哪些后来加的能力（同 JSPluginRuntime.features）；传 null 模拟没有这一项的老版本
 // script(name)：App 插件的 tabflick.app.runScript 怎么回（返回输出、抛错）；不给 = 一律当没授权（"not permitted"）
 // request(socket, body)：App 插件的 tabflick.app.request 怎么回（返回回包文本、抛错）；不给 = 一律当 App 没开（"not running"）
-function load(dir, { locale = "zh", stored = {}, routes = null, settings = {}, features = ["enter", "clock", "app", "appSocket"],
-  script = null, request = null } = {}) {
+// disk：读本机文件的插件看到的文件，绝对路径 → {dir: true} 或 {text, modified}（毫秒）；home 是家目录（`~/` 按它展开）
+// terminalName：tabflick.terminal.appName() 回什么；terminalFails：terminal.run 一律拒绝（模拟 TabFlick 拦下）
+function load(dir, { locale = "zh", stored = {}, routes = null, settings = {},
+  features = ["enter", "clock", "app", "appSocket", "files", "terminal", "time", "pluginIcon"],
+  script = null, request = null, disk = {}, home = "/Users/test", terminalName = "终端", terminalFails = false } = {}) {
   const source = fs.readFileSync(path.join(dir, "main.js"), "utf8")
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"))
   const out = { requests: [], opened: [], copied: [], toasts: [], settingsOpened: 0, storage: { ...stored }, handlers: null,
-    appOpened: [], scripts: [], appRequests: [] }
+    appOpened: [], scripts: [], appRequests: [], fileOps: [], terminal: [] }
+  // 同 JSPluginRuntime.filesAPI：只有声明了 files 的插件有；路径要落在声明的目录里（这里不模拟符号链接）
+  const expand = (p) => (String(p).startsWith("~/") ? home + String(p).slice(1) : String(p))
+  const roots = (manifest.files || []).map(expand)
+  const inside = (p) => roots.some((r) => p === r || p.startsWith(r + "/"))
+  const files = manifest.files ? {
+    list: async (raw) => {
+      const p = expand(raw)
+      out.fileOps.push({ op: "list", path: p })
+      if (!p.startsWith("/") || !inside(p) || !disk[p]) throw "not found or not allowed"
+      if (!disk[p].dir) throw "not a directory"
+      return Object.keys(disk).filter((k) => k.startsWith(p + "/") && !k.slice(p.length + 1).includes("/")).sort().map((k) => ({
+        name: k.slice(p.length + 1), path: k, dir: !!disk[k].dir,
+        size: disk[k].dir ? 64 : Buffer.byteLength(disk[k].text), modified: disk[k].modified || 0,
+      }))
+    },
+    read: async (raw, options) => {
+      const p = expand(raw)
+      out.fileOps.push({ op: "read", path: p, options: options ? { ...options } : undefined })
+      if (!p.startsWith("/") || !inside(p) || !disk[p]) throw "not found or not allowed"
+      if (disk[p].dir) throw "not a file"
+      const bytes = Buffer.from(disk[p].text)
+      const want = Math.min(Math.max(Number(options && options.bytes) || 65536, 1), 1 << 20)
+      const fromEnd = options && options.from === "end"
+      const offset = fromEnd ? Math.max(0, bytes.length - want) : 0
+      return { text: bytes.subarray(offset, offset + want).toString("utf8"), size: bytes.length, modified: disk[p].modified || 0, offset }
+    },
+  } : undefined
+  // 同 JSPluginRuntime.terminalAPI：只认 manifest 里写死的命令，参数要齐、要是声明过的、要是字符串（格式核对在 Swift 那边测）
+  const build = (name, params) => {
+    const spec = (manifest.terminal || {})[name]
+    if (!spec || !params || typeof params !== "object") return null
+    const declared = Object.keys(spec.params || {})
+    const given = Object.keys(params)
+    if (given.some((k) => !declared.includes(k)) || declared.some((k) => typeof params[k] !== "string")) return null
+    const fill = (part) => (part.startsWith("{") ? params[part.slice(1, -1)] : part)
+    const command = spec.command.map(fill).join(" ")
+    return spec.directory ? "cd " + fill(spec.directory) + " && " + command : command
+  }
+  const terminal = manifest.terminal ? {
+    run: async (name, params) => {
+      if (terminalFails || build(name, params) === null) throw "blocked: no such command or bad params"
+      out.terminal.push({ name, params: { ...params } })
+      return true
+    },
+    command: (name, params) => build(name, params),
+    appName: () => terminalName,
+  } : undefined
   // 同 JSPluginRuntime.appAPI：只有声明了 app 的插件有；网址的 scheme 必须是声明过的，脚本必须是 manifest 里写死的
   const app = manifest.app ? {
     bundleId: manifest.app.bundleId,
@@ -74,6 +124,8 @@ function load(dir, { locale = "zh", stored = {}, routes = null, settings = {}, f
       copy: (text) => { out.copied.push(text) },
       toast: (text, detail) => { out.toasts.push(detail ? text + " / " + detail : text) },
       ...(app ? { app } : {}),
+      ...(files ? { files } : {}),
+      ...(terminal ? { terminal } : {}),
     },
   }
   vm.createContext(sandbox)

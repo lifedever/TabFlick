@@ -5,7 +5,8 @@ import JavaScriptCore
 // JS 插件的运行时（2026-11-06）：每个插件一个 JSContext，跑在自己的串行队列上，用到时才建（不用不占内存）。
 //
 // 插件能用的只有 `tabflick` 这个对象上的几样（register / fetch / storage / settings / toast / copy / openURL / openSettings / locale），
-// 声明了 App 的插件多一个 `tabflick.app`（open / runScript / request，见下面），加 console 和 setTimeout。界面上的副作用（toast、拷贝、打开网址）由外面注入（`Bridge`），这个文件只依赖
+// 声明了 App 的插件多一个 `tabflick.app`（open / runScript / request，见下面），声明了 `files` 的多一个 `tabflick.files`（只读），
+// 声明了 `terminal` 的多一个 `tabflick.terminal`，加 console 和 setTimeout。界面上的副作用（toast、拷贝、打开网址）由外面注入（`Bridge`），这个文件只依赖
 // Foundation 和 JavaScriptCore，校验程序能单独编它（checks/plugin-runtime-check.swift）。
 //
 // 联网只放行 manifest 里声明的主机（`PluginNetPolicy`），**重定向也要再过一遍**：URLSession 默认自动跟随
@@ -28,6 +29,10 @@ final class JSPluginRuntime: NSObject, @unchecked Sendable {
         var scriptDenied: () -> Void = {}
         /// `app.request` 连上之后，对端进程属于哪个 App（bundle id）。在后台线程上调；校验程序换成桩（它自己不在 .app 里）
         var peerBundleID: @Sendable (pid_t) -> String? = { PluginSocket.appBundleID(of: $0) }
+        /// `terminal.run`：把拼好、核对过的命令交给用户选的终端（打不开由外面弹 toast）
+        var runInTerminal: (_ request: PluginTerminalRequest) -> Void = { _ in }
+        /// 用户选的终端叫什么（「iTerm」「终端」），插件拿来写动作名。在插件队列上调
+        var terminalName: @Sendable () -> String = { "Terminal" }
     }
 
     let manifest: PluginManifest
@@ -55,6 +60,14 @@ final class JSPluginRuntime: NSObject, @unchecked Sendable {
     static let maxConcurrentRequests = 2
     /// `app.request` 发出去的内容上限
     static let maxRequestBytes = 64 << 10
+    /// 读文件在这条串行队列上做（插件一口气发几百个读请求也只占一个线程）
+    private let fileQueue: DispatchQueue
+    /// 排着队的读文件请求（只在 queue 上碰），超过就拒：插件写错了无限循环发，不至于堆满内存
+    private var queuedFileOps = 0
+    static let maxQueuedFileOps = 512
+    /// 最近几次 `terminal.run` 的时间（只在 queue 上碰）：插件写错了循环调，不至于一口气弹出几十个终端窗口
+    private var terminalRuns: [Date] = []
+    static let terminalRunLimit = (count: 3, seconds: 10.0)
     /// context 现在在不在（校验程序用）
     var isLoaded: Bool { queue.sync { context != nil } }
     private lazy var session: URLSession = {
@@ -69,7 +82,9 @@ final class JSPluginRuntime: NSObject, @unchecked Sendable {
 
     /// app = 认 manifest 的 `app` 和 `contributes.commands`、有 `tabflick.app`（2026-11-26）
     /// appSocket = 认 `app.sockets`、有 `tabflick.app.request`（2026-12-02）
-    static let features = ["enter", "clock", "app", "appSocket"]
+    /// files = 认 manifest 的 `files`、有 `tabflick.files`；terminal = 认 `terminal`、有 `tabflick.terminal`；
+    /// time = 列表行认 `time`（行尾「x 前」由 TabFlick 写）；pluginIcon = 列表行认 `icon: {plugin: true}`（2026-12-15）
+    static let features = ["enter", "clock", "app", "appSocket", "files", "terminal", "time", "pluginIcon"]
 
     /// 一次同步执行最多跑多久（秒）。异步等网络不算在内。
     static let executionLimit: Double = 2
@@ -87,6 +102,7 @@ final class JSPluginRuntime: NSObject, @unchecked Sendable {
         self.language = language
         self.bridge = bridge
         queue = DispatchQueue(label: "TabFlick.plugin.\(manifest.id)", qos: .userInitiated)
+        fileQueue = DispatchQueue(label: "TabFlick.plugin.\(manifest.id).files", qos: .userInitiated)
         super.init()
     }
 
@@ -250,8 +266,8 @@ final class JSPluginRuntime: NSObject, @unchecked Sendable {
         let copy: @convention(block) (String) -> Void = { text in
             DispatchQueue.main.async { bridge.copy(text) }
         }
-        // 能跑脚本的插件不给打开网页：网址能把脚本读到的东西带出去（同 manifest 里不许它有 hosts）
-        let canOpenWeb = manifest.app?.scripts.isEmpty ?? true
+        // 能跑脚本、读文件、开终端的插件不给打开网页：网址能把读到的东西带出去（同 manifest 里不许它有 hosts）
+        let canOpenWeb = !manifest.touchesLocalData
         let openURL: @convention(block) (String) -> Bool = { address in
             // 打开网页是用户看得见的动作，不限主机；但只认 http(s)，不让插件拉起别的 App 或读本机文件
             guard canOpenWeb, let url = URL(string: address), ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return false }
@@ -264,6 +280,8 @@ final class JSPluginRuntime: NSObject, @unchecked Sendable {
         let openSettings: @convention(block) () -> Void = { DispatchQueue.main.async { bridge.openSettings() } }
         api.setObject(openSettings, forKeyedSubscript: "openSettings" as NSString)
         if let app = manifest.app { api.setObject(appAPI(context, app), forKeyedSubscript: "app" as NSString) }
+        if !manifest.files.isEmpty { api.setObject(filesAPI(context), forKeyedSubscript: "files" as NSString) }
+        if !manifest.terminal.isEmpty { api.setObject(terminalAPI(context), forKeyedSubscript: "terminal" as NSString) }
         context.setObject(api, forKeyedSubscript: "tabflick" as NSString)
 
         let id = manifest.id
@@ -436,6 +454,175 @@ final class JSPluginRuntime: NSObject, @unchecked Sendable {
             String(String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines).prefix(10_000))
         }
         return (process.terminationStatus, text(out), text(err))
+    }
+
+    // MARK: - 读本机文件
+
+    /// `tabflick.files`：只有声明了 `files` 的插件有。路径必须落在声明的目录里（按真实路径核对，链接指到外面的不读），只读。
+    /// - `list(dir)` → Promise<[{name, path, size, modified, dir}]>：一层，按名字排，只给目录和普通文件，
+    ///   最多 `PluginFilePolicy.maxListEntries` 条；modified 是毫秒
+    /// - `read(file, {from: "start"|"end", bytes})` → Promise<{text, size, modified, offset}>：读开头或结尾一段
+    ///   （默认 64 KB，最多 1 MB），UTF-8 解不开的字节换成 �；从结尾读时 offset > 0 说明第一行可能是半截的
+    /// 不存在、不许读、读不出来都以一句原因拒绝。
+    private func filesAPI(_ context: JSContext) -> JSValue {
+        let object = JSValue(newObjectIn: context)!
+        let list: @convention(block) (String) -> JSValue? = { [weak self] path in
+            self?.fileOp(path) { real in try Self.listDirectory(real) }
+        }
+        let read: @convention(block) (String, JSValue?) -> JSValue? = { [weak self] path, options in
+            // 只传路径时 options 是 JS 的 undefined（不是 nil），同 fetch 那条
+            let options = (options?.isObject ?? false) ? options : nil
+            var fromEnd = false
+            if let from = options?.objectForKeyedSubscript("from"), from.isString { fromEnd = from.toString() == "end" }
+            var bytes = 64 << 10
+            if let value = options?.objectForKeyedSubscript("bytes"), value.isNumber, value.toDouble().isFinite {
+                bytes = Int(min(max(value.toDouble(), 1), Double(PluginFilePolicy.maxReadBytes)))
+            }
+            return self?.fileOp(path) { real in try Self.readFile(real, fromEnd: fromEnd, bytes: bytes) }
+        }
+        object.setObject(list, forKeyedSubscript: "list" as NSString)
+        object.setObject(read, forKeyedSubscript: "read" as NSString)
+        return object
+    }
+
+    struct FileFailure: Error {
+        let reason: String
+    }
+
+    /// 一次文件操作：在插件队列上建 Promise；核对路径和真正读盘放 fileQueue，结果回插件队列交给 JS。
+    private func fileOp(_ path: String, _ work: @escaping (String) throws -> Any) -> JSValue? {
+        guard let context = JSContext.current() else { return nil }
+        let roots = manifest.files
+        return JSValue(newPromiseIn: context) { [weak self] resolve, reject in
+            guard let self else { return }
+            guard self.queuedFileOps < Self.maxQueuedFileOps else {
+                reject?.call(withArguments: ["busy"])
+                return
+            }
+            self.queuedFileOps += 1
+            self.fileQueue.async { [weak self] in
+                let result: Result<Any, FileFailure>
+                if let real = PluginFilePolicy.resolve(path, roots: roots) {
+                    do {
+                        result = .success(try work(real))
+                    } catch let failure as FileFailure {
+                        result = .failure(failure)
+                    } catch {
+                        result = .failure(FileFailure(reason: "unreadable"))
+                    }
+                } else {
+                    // 不存在和不在声明的目录里分不开（realpath 要文件在）；日志不写路径
+                    result = .failure(FileFailure(reason: "not found or not allowed"))
+                }
+                guard let self else { return }
+                self.queue.async {
+                    self.queuedFileOps -= 1
+                    switch result {
+                    case .success(let value): resolve?.call(withArguments: [value])
+                    case .failure(let failure): reject?.call(withArguments: [failure.reason])
+                    }
+                }
+            }
+        }
+    }
+
+    static func milliseconds(_ time: timespec) -> Double {
+        Double(time.tv_sec) * 1000 + Double(time.tv_nsec) / 1_000_000
+    }
+
+    /// 列一层：只给目录和普通文件，按名字排。符号链接、管道、设备都跳过：链接不跟（`lstat`），
+    /// 否则指到「文稿」的链接光 stat 一下系统就可能弹「TabFlick 想访问文稿」。
+    static func listDirectory(_ path: String) throws -> [[String: Any]] {
+        var info = stat()
+        guard stat(path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR else { throw FileFailure(reason: "not a directory") }
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: path) else { throw FileFailure(reason: "unreadable") }
+        var out: [[String: Any]] = []
+        for name in names.sorted() {
+            guard out.count < PluginFilePolicy.maxListEntries else { break }
+            let full = path + "/" + name
+            var entry = stat()
+            guard lstat(full, &entry) == 0 else { continue }
+            let kind = entry.st_mode & S_IFMT
+            guard kind == S_IFDIR || kind == S_IFREG else { continue }
+            out.append(["name": name, "path": full, "size": Double(entry.st_size),
+                        "modified": milliseconds(entry.st_mtimespec), "dir": kind == S_IFDIR])
+        }
+        return out
+    }
+
+    /// 读开头或结尾一段。O_NONBLOCK：路径在核对之后被换成管道也不会卡住队列（fstat 一看不是普通文件就拒）。
+    static func readFile(_ path: String, fromEnd: Bool, bytes: Int) throws -> [String: Any] {
+        let fd = open(path, O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC)
+        guard fd >= 0 else { throw FileFailure(reason: "unreadable") }
+        defer { close(fd) }
+        var info = stat()
+        guard fstat(fd, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { throw FileFailure(reason: "not a file") }
+        let size = Int(info.st_size)
+        let offset = fromEnd ? max(0, size - bytes) : 0
+        let count = max(0, min(bytes, size - offset))
+        var buffer = [UInt8](repeating: 0, count: count)
+        var got = 0
+        while got < count {
+            let n = buffer.withUnsafeMutableBytes { pread(fd, $0.baseAddress! + got, count - got, off_t(offset + got)) }
+            guard n > 0 else { break }
+            got += n
+        }
+        return ["text": String(decoding: buffer[0..<got], as: UTF8.self), "size": Double(size),
+                "modified": milliseconds(info.st_mtimespec), "offset": Double(offset)]
+    }
+
+    // MARK: - 终端
+
+    /// `tabflick.terminal`：只有声明了 `terminal` 的插件有。
+    /// - `run(name, params)` → Promise<true>：按 manifest 里那条命令填参数（值都是字符串），交给用户在设置里选的终端。
+    ///   没有这条命令、参数缺了 / 多了 / 不合格式，以 "blocked: …" 拒绝，什么都不执行；终端打不开由 TabFlick 自己弹 toast
+    /// - `command(name, params)` → 拼好的那一行（`cd 目录 && …`）或 null：给「拷贝命令」用，核对同上
+    /// - `appName()` → 用户选的终端叫什么（写动作名「在 iTerm 里继续」）
+    private func terminalAPI(_ context: JSContext) -> JSValue {
+        let object = JSValue(newObjectIn: context)!
+        let commands = manifest.terminal
+        let id = manifest.id
+        let bridge = self.bridge
+        let build = { (name: String, params: JSValue?) -> PluginTerminalRequest? in
+            guard let command = commands.first(where: { $0.name == name }) else { return nil }
+            var values: [String: String] = [:]
+            if let params, params.isObject, let table = params.toDictionary() {
+                for case let (key as String, value) in table {
+                    // 只收字符串：数字、对象说明插件写错了，不替它转
+                    guard let text = value as? String else { return nil }
+                    values[key] = text
+                }
+            }
+            return command.request(values)
+        }
+        let run: @convention(block) (String, JSValue?) -> JSValue? = { [weak self] name, params in
+            guard let self, let context = JSContext.current() else { return nil }
+            let request = build(name, params)
+            return JSValue(newPromiseIn: context) { resolve, reject in
+                guard let request else {
+                    log("🧩 [\(id)] terminal.run blocked: \(name.prefix(30))")
+                    reject?.call(withArguments: ["blocked: no such command or bad params"])
+                    return
+                }
+                let now = Date()
+                self.terminalRuns = self.terminalRuns.filter { now.timeIntervalSince($0) < Self.terminalRunLimit.seconds }
+                guard self.terminalRuns.count < Self.terminalRunLimit.count else {
+                    log("🧩 [\(id)] terminal.run refused: too many in \(Int(Self.terminalRunLimit.seconds))s")
+                    reject?.call(withArguments: ["busy"])
+                    return
+                }
+                self.terminalRuns.append(now)
+                log("🧩 [\(id)] terminal.run \(name)")
+                DispatchQueue.main.async { bridge.runInTerminal(request) }
+                resolve?.call(withArguments: [true])
+            }
+        }
+        let line: @convention(block) (String, JSValue?) -> Any = { name, params in build(name, params)?.line ?? NSNull() }
+        let appName: @convention(block) () -> String = { bridge.terminalName() }
+        object.setObject(run, forKeyedSubscript: "run" as NSString)
+        object.setObject(line, forKeyedSubscript: "command" as NSString)
+        object.setObject(appName, forKeyedSubscript: "appName" as NSString)
+        return object
     }
 
     // MARK: - fetch

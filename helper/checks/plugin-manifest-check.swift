@@ -263,6 +263,115 @@ struct PluginManifestCheck {
               == NSHomeDirectory() + "/Library/Application Support/Muxy Dev/agents.sock")
         check("不合规的不展开", PluginApp.expandSocket("/var/run/docker.sock") == nil)
 
+        // 读本机文件（2026-12-15，Claude Code 插件）：只读、家目录下具体的目录、隐私和钥匙的目录不收、不许联网
+        func withFiles(_ list: String, hosts: String = "[]") -> String {
+            #"{"id":"files","version":"1.0.0","name":"F","hosts":\#(hosts),"files":\#(list)}"#
+        }
+        if case .success(let m) = parse(withFiles(#"["~/.claude/projects","~/.claude/projects"]"#)) {
+            check("files 放行、重复的只留一个", m.files == ["~/.claude/projects"])
+            check("读文件的插件算碰本机数据", m.touchesLocalData)
+        } else {
+            check("files 放行", false)
+        }
+        check("没写 files 是空的、不算碰本机数据", (try? parse(withFiles("[]")).get()).map { $0.files.isEmpty && !$0.touchesLocalData } == true)
+        for (name, path) in [("家目录本身", "~"), ("家目录带斜杠", "~/"), ("绝对路径", "/etc"), ("绝对路径伪装", "/Users/me/.claude"),
+                             ("往上跳", "~/.claude/../.ssh"), ("当前目录段", "~/./.claude"), ("空段", "~//.claude"), ("结尾斜杠", "~/.claude/"),
+                             ("文稿", "~/Documents/x"), ("文稿大小写", "~/documents"), ("下载", "~/Downloads"), ("桌面", "~/Desktop"),
+                             ("Library", "~/Library/Application Support/X"), (".ssh", "~/.ssh"), (".aws", "~/.aws/credentials"),
+                             (".config", "~/.config/gh"), ("反斜杠", "~/a\\b"), ("不带 ~", ".claude")] {
+            check("files 拦下：\(name)", problem(withFiles("[\"\(path)\"]")) != nil, path)
+        }
+        check("files 不是字符串拦下", problem(withFiles("[1]")) != nil)
+        check("files 超过 4 个拦下", problem(withFiles("[" + (1...5).map { "\"~/.x\($0)\"" }.joined(separator: ",") + "]")) != nil)
+        check("能读文件的插件不许联网", problem(withFiles(#"["~/.claude/projects"]"#, hosts: #"["api.example.com"]"#)) != nil)
+        check("路径段比较：bc 不在 b 里", !PluginFilePolicy.contains("/a/bc", in: "/a/b") && PluginFilePolicy.contains("/a/b/c", in: "/a/b")
+              && PluginFilePolicy.contains("/a/b", in: "/a/b"))
+
+        // 在终端里执行命令（2026-12-15）：命令写死、参数整项占位、三种类型、不许 - 开头、程序名有禁用名单、不许联网
+        let resume = #"{"resume":{"directory":"{dir}","command":["claude","--resume","{id}"],"params":{"dir":"directory","id":"uuid"}}}"#
+        func withTerminal(_ table: String, hosts: String = "[]") -> String {
+            #"{"id":"term","version":"1.0.0","name":"T","hosts":\#(hosts),"terminal":\#(table)}"#
+        }
+        func command(_ json: String) -> PluginTerminalCommand? { (try? parse(withTerminal(json)).get())?.terminal.first }
+        if let c = command(resume) {
+            check("terminal 解析：目录参数、程序名、占位", c.name == "resume" && c.directory == "dir"
+                  && c.command == [.literal("claude"), .literal("--resume"), .param("id")] && c.params == ["dir": .directory, "id": .uuid])
+            let id = "fbef61cd-4cf4-4c2e-b7a5-ae3865e72a32"
+            let home = "/Users/me"
+            let r = c.request(["dir": "/Users/me/Documents/Dev/TabFlick", "id": id], home: home)
+            check("拼出来的一行：家目录写成 ~、安全字符不加引号", r?.line == "cd ~/Documents/Dev/TabFlick && claude --resume \(id)", r?.line ?? "nil")
+            check("不带 cd 的那段", r?.command == "claude --resume \(id)" && r?.directory == "/Users/me/Documents/Dev/TabFlick")
+            check("目录里有空格、单引号、$、;：整段单引号，单引号转义",
+                  c.request(["dir": "/Users/me/My Dir/it's $HOME; rm -rf", "id": id], home: home)?.line
+                  == "cd ~/'My Dir/it'\\''s $HOME; rm -rf' && claude --resume \(id)",
+                  c.request(["dir": "/Users/me/My Dir/it's $HOME; rm -rf", "id": id], home: home)?.line ?? "nil")
+            check("家目录本身写成 ~", c.request(["dir": "/Users/me", "id": id], home: home)?.line.hasPrefix("cd ~ && ") == true)
+            check("家目录外的原样", c.request(["dir": "/opt/x", "id": id], home: home)?.line.hasPrefix("cd /opt/x && ") == true)
+            check("前缀相同的兄弟目录不当成家目录", c.request(["dir": "/Users/mex", "id": id], home: home)?.line.hasPrefix("cd /Users/mex && ") == true)
+            check("中文目录加引号", c.request(["dir": "/Users/me/文档", "id": id], home: home)?.line.hasPrefix("cd ~/'文档' && ") == true)
+            check("会话 ID 不是 UUID 拒绝", c.request(["dir": "/x", "id": "--dangerously-skip-permissions"], home: home) == nil)
+            check("会话 ID 带别的字符拒绝", c.request(["dir": "/x", "id": "fbef61cd-4cf4-4c2e-b7a5-ae3865e72a3;"], home: home) == nil)
+            check("目录不是绝对路径拒绝", c.request(["dir": "x", "id": id], home: home) == nil)
+            check("目录带 .. 拒绝", c.request(["dir": "/Users/me/../root", "id": id], home: home) == nil)
+            check("目录带换行拒绝", c.request(["dir": "/x\nrm -rf ~", "id": id], home: home) == nil)
+            check("目录带反斜杠拒绝（fish 单引号里认 \\'）", c.request(["dir": "/x\\'; rm -rf ~ #", "id": id], home: home) == nil)
+            check("缺参数拒绝", c.request(["id": id], home: home) == nil)
+            check("多出没声明的参数拒绝", c.request(["dir": "/x", "id": id, "extra": "1"], home: home) == nil)
+        } else {
+            check("terminal 解析", false)
+        }
+        let word = #"{"w":{"command":["tool","{w}"],"params":{"w":"word"}}}"#
+        if let c = command(word) {
+            check("没写 directory 就不 cd", c.request(["w": "abc"], home: "/Users/me")?.line == "tool abc")
+            check("词不许 - 开头", c.request(["w": "-rf"], home: "/Users/me") == nil)
+            check("词不许带空格", c.request(["w": "a b"], home: "/Users/me") == nil)
+            check("词不许超长", c.request(["w": String(repeating: "a", count: 65)], home: "/Users/me") == nil)
+        } else {
+            check("word 参数解析", false)
+        }
+        check("= 开头的值加引号（zsh 会展开 =cmd）", PluginShell.quote("=ls", home: "") == "'=ls'")
+        check("~ 开头的字面量加引号（不让 shell 展开）", PluginShell.quote("~root", home: "") == "'~root'")
+        check("空串加引号", PluginShell.quote("", home: "") == "''")
+        for (name, json) in [
+            ("程序名是 shell", #"{"a":{"command":["bash","-c","x"]}}"#),
+            ("程序名是 shell（大写）", #"{"a":{"command":["ZSH"]}}"#),
+            ("程序名是带版本的解释器", #"{"a":{"command":["python3.12","x"]}}"#),
+            ("程序名带路径", #"{"a":{"command":["/bin/rm","x"]}}"#),
+            ("程序名是 osascript", #"{"a":{"command":["osascript"]}}"#),
+            ("程序名是 curl", #"{"a":{"command":["curl","x"]}}"#),
+            ("程序名是 sudo", #"{"a":{"command":["sudo","x"]}}"#),
+            ("程序名是占位", #"{"a":{"command":["{p}"],"params":{"p":"word"}}}"#),
+            ("用了没声明的参数", #"{"a":{"command":["tool","{p}"]}}"#),
+            ("半个占位", #"{"a":{"command":["tool","--id={p}"],"params":{"p":"word"}}}"#),
+            ("字面量带非 ASCII", #"{"a":{"command":["tool","ｘ"]}}"#),
+            ("字面量带换行", #"{"a":{"command":["tool","a\nb"]}}"#),
+            ("参数类型认不出", #"{"a":{"command":["tool","{p}"],"params":{"p":"path"}}}"#),
+            ("directory 指向不是目录类型的参数", #"{"a":{"directory":"{p}","command":["tool"],"params":{"p":"word"}}}"#),
+            ("directory 不是占位", #"{"a":{"directory":"/tmp","command":["tool"]}}"#),
+            ("command 是空的", #"{"a":{"command":[]}}"#),
+            ("命令名不合规", #"{"a b":{"command":["tool"]}}"#),
+        ] {
+            check("terminal 拦下：\(name)", problem(withTerminal(json)) != nil, json)
+        }
+        check("能开终端的插件不许联网", problem(withTerminal(resume, hosts: #"["api.example.com"]"#)) != nil)
+        check("能开终端的插件算碰本机数据", (try? parse(withTerminal(resume)).get())?.touchesLocalData == true)
+        check("禁用名单里有常见的 shell 和解释器", ["sh", "zsh", "bash", "node", "osascript", "rm", "curl"].allSatisfy {
+            !PluginTerminalCommand.isAllowedProgram($0) })
+        check("claude 是允许的程序名", PluginTerminalCommand.isAllowedProgram("claude"))
+
+        // Muxy 建终端挑哪个项目：包含这个目录、路径最长的；都不包含用主目录项目；没有主目录项目用第一个
+        let muxy = [MuxyProjects.Project(id: "home", directory: "/Users/me", isHome: true),
+                    MuxyProjects.Project(id: "dev", directory: "/Users/me/Dev", isHome: false),
+                    MuxyProjects.Project(id: "app", directory: "/Users/me/Dev/app", isHome: false),
+                    MuxyProjects.Project(id: "app2", directory: "/Users/me/Dev/app2", isHome: false)]
+        check("Muxy：取路径最长的那个", MuxyProjects.pick(muxy, for: "/Users/me/Dev/app/src") == "app")
+        check("Muxy：目录本身就是项目", MuxyProjects.pick(muxy, for: "/Users/me/Dev/app") == "app")
+        check("Muxy：前缀相同的兄弟不算", MuxyProjects.pick(muxy, for: "/Users/me/Dev/app3") == "dev")
+        check("Muxy：都不包含用主目录项目", MuxyProjects.pick(muxy.filter { $0.id != "home" } + [muxy[0]], for: "/opt/x") == "home")
+        check("Muxy：没给目录用主目录项目", MuxyProjects.pick(muxy, for: nil) == "home")
+        check("Muxy：没有主目录项目用第一个", MuxyProjects.pick(Array(muxy.dropFirst()), for: "/opt/x") == "dev")
+        check("Muxy：一个项目都没有是 nil", MuxyProjects.pick([], for: "/x") == nil)
+
         if failures == 0 { print("全部通过") } else { fatalError("\(failures) 条没过") }
     }
 }

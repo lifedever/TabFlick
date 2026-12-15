@@ -501,5 +501,12 @@
   "Unmuted": "消音を解除しました",
   "{0}. They may be waiting for you to save documents.": "{0}。書類の保存を待っている可能性があります。",
   "The plugin list's signature doesn't match, so it wasn't used": "プラグイン一覧の署名が一致しないため、使用しませんでした",
-  "{0} isn't installed": "{0} がインストールされていません"
+  "{0} isn't installed": "{0} がインストールされていません",
+  "Couldn't open in {0}": "{0}で開けませんでした",
+  "The command is copied.": "コマンドはコピーしました。",
+  "Command copied": "コマンドをコピーしました",
+  "Paste it in {0} and press Return.": "{0}でペーストして ↩ を押してください。",
+  "Terminal": "ターミナル",
+  "Other App…": "その他のApp…",
+  "Press Return to run the command in a new window. Other apps open the folder and the command is copied to the clipboard. Every plugin that uses a terminal shares this setting.": "↩ を押すと新しいウインドウでコマンドを実行します。その他のAppでは対応するフォルダを開き、コマンドをクリップボードにコピーします。ターミナルを使うプラグインはすべてこの設定を使います。"
 }

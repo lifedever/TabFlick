@@ -11,6 +11,10 @@ import Foundation
 
 @main
 struct PluginRuntimeCheck {
+    static func size(_ path: String) -> Int {
+        var info = stat()
+        return stat(path, &info) == 0 ? Int(info.st_size) : -1
+    }
     static func main() {
         setvbuf(stdout, nil, _IONBF, 0)
         var failures = 0
@@ -66,7 +70,7 @@ struct PluginRuntimeCheck {
         check("异常之后还能接着调", (call(basic, "add", [1, 1]).value as? NSNumber)?.intValue == 2)
         check("locale", call(basic, "locale").value as? String == "zh")
         // 插件靠它判断能不能给多层列表、走秒的钟（老版本没有这一项）
-        check("features", call(basic, "features").value as? String == "enter,clock,app,appSocket")
+        check("features", call(basic, "features").value as? String == "enter,clock,app,appSocket,files,terminal,time,pluginIcon")
         check("setTimeout", call(basic, "wait").value as? String == "done")
 
         // 加载失败
@@ -264,6 +268,118 @@ struct PluginRuntimeCheck {
         check("不在 App 里的进程认不出 App", PluginSocket.appBundleID(of: getpid()) == nil)
         let finder = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first?.processIdentifier
         check("App 里的进程认得出 App（访达）", finder.map { PluginSocket.appBundleID(of: $0) == "com.apple.finder" } ?? true)
+
+        // 读本机文件、开终端（2026-12-15）。家目录由 CFFIXED_USER_HOME 指走，下面建的东西都在那里
+        let home = NSHomeDirectory()
+        let fm = FileManager.default
+        let projects = home + "/.runtimecheck/projects"
+        try? fm.removeItem(atPath: home + "/.runtimecheck")
+        try? fm.removeItem(atPath: home + "/.linkroot")
+        try? fm.createDirectory(atPath: projects + "/p1/sub", withIntermediateDirectories: true)
+        try? "line1\nline2\nline3\n".write(toFile: projects + "/p1/a.jsonl", atomically: true, encoding: .utf8)
+        try? "secret".write(toFile: home + "/secret.txt", atomically: true, encoding: .utf8)
+        try? fm.createSymbolicLink(atPath: projects + "/p1/escape.jsonl", withDestinationPath: home + "/secret.txt")
+        let elsewhere = NSTemporaryDirectory() + "runtimecheck-elsewhere-\(getpid())"
+        try? fm.createDirectory(atPath: elsewhere, withIntermediateDirectories: true)
+        try? "outside".write(toFile: elsewhere + "/x.txt", atomically: true, encoding: .utf8)
+        try? fm.createSymbolicLink(atPath: home + "/.linkroot", withDestinationPath: elsewhere)
+        mkfifo(projects + "/p1/pipe", 0o600)
+        defer {
+            try? fm.removeItem(atPath: home + "/.runtimecheck")
+            try? fm.removeItem(atPath: home + "/.linkroot")
+            try? fm.removeItem(atPath: home + "/secret.txt")
+            try? fm.removeItem(atPath: elsewhere)
+        }
+        var launched: [PluginTerminalRequest] = []
+        var local = JSPluginRuntime.Bridge()
+        local.runInTerminal = { launched.append($0) }
+        local.terminalName = { "iTerm" }
+        var openedWeb: [URL] = []
+        local.openURL = { openedWeb.append($0) }
+        func localRuntime(_ script: String, extra: String) -> JSPluginRuntime {
+            let dir = root.appendingPathComponent(UUID().uuidString)
+            try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            try? script.write(to: dir.appendingPathComponent("main.js"), atomically: true, encoding: .utf8)
+            let manifest = try! PluginManifest.parse(Data(#"{"id":"local","version":"1.0.0","name":"L",\#(extra)}"#.utf8)).get()
+            return JSPluginRuntime(manifest: manifest, directory: dir, storageFile: nil, language: "zh", bridge: local)
+        }
+        let localProbe = """
+            const ok = (p) => p.then((v) => JSON.stringify(v), (e) => "rejected:" + e);
+            tabflick.register({
+              types: () => typeof tabflick.files + "," + typeof tabflick.terminal,
+              list: (path) => ok(tabflick.files.list(path).then((xs) => xs.map((x) => x.name + (x.dir ? "/" : "") + ":" + x.size))),
+              read: (path, opts) => ok(tabflick.files.read(path, opts).then((r) => [r.text, r.size, r.offset])),
+              readNoOpts: (path) => ok(tabflick.files.read(path).then((r) => r.text)),
+              modified: (path) => tabflick.files.list(path).then((xs) => xs.every((x) => x.modified > 1.6e12)),
+              web: () => tabflick.openURL("https://example.com"),
+              run: (name, params) => ok(tabflick.terminal.run(name, params)),
+              line: (name, params) => tabflick.terminal.command(name, params),
+              appName: () => tabflick.terminal.appName(),
+            })
+            """
+        let resumeJSON = #""terminal":{"resume":{"directory":"{dir}","command":["claude","--resume","{id}"],"params":{"dir":"directory","id":"uuid"}},"#
+            + #""pick":{"command":["tool","{n}"],"params":{"n":"word"}}}"#
+        let reader = localRuntime(localProbe, extra: #""files":["~/.runtimecheck/projects","~/.linkroot"],"# + resumeJSON)
+        check("声明了 files / terminal 才有这两个对象", call(reader, "types").value as? String == "object,object")
+        check("没声明的插件没有", call(basic, "probe-missing").done
+              && call(localRuntime(localProbe, extra: #""hosts":[]"#), "types").value as? String == "undefined,undefined")
+        let listed = call(reader, "list", ["~/.runtimecheck/projects/p1"]).value as? String
+        check("list：一层、按名字排、目录带标记、跳过管道和符号链接", listed?.hasPrefix(#"["a.jsonl:18","sub/:"#) == true
+              && listed?.contains("escape") == false && listed?.contains("pipe") == false, listed ?? "nil")
+        check("list：modified 是毫秒", call(reader, "modified", ["~/.runtimecheck/projects/p1"]).value as? Bool == true)
+        check("list：绝对路径也认", (call(reader, "list", [projects]).value as? String) == #"["p1/:"# + "\(Self.size(projects + "/p1"))" + #""]"#)
+        let tail = call(reader, "read", [projects + "/p1/a.jsonl", ["from": "end", "bytes": 6]]).value as? String
+        check("read 结尾：最后几个字节、offset", tail == #"["line3\n",18,12]"#, tail ?? "nil")
+        check("read 开头", call(reader, "read", [projects + "/p1/a.jsonl", ["bytes": 5]]).value as? String == #"["line1",18,0]"#)
+        check("read 不传 options（undefined）照常读", call(reader, "readNoOpts", ["~/.runtimecheck/projects/p1/a.jsonl"]).value as? String
+              == #""line1\nline2\nline3\n""#)
+        check("read 要的字节比文件多：给整个文件", call(reader, "read", [projects + "/p1/a.jsonl", ["from": "end", "bytes": 1e12]]).value as? String
+              == #"["line1\nline2\nline3\n",18,0]"#)
+        for (name, path) in [("声明目录外的文件", home + "/secret.txt"), ("链接指到外面", projects + "/p1/escape.jsonl"),
+                             ("往上跳出去", projects + "/../../secret.txt"), ("不存在", projects + "/nope.jsonl"),
+                             ("声明的目录本身是链接、指到家目录外", home + "/.linkroot/x.txt"), ("相对路径", ".runtimecheck/projects/p1/a.jsonl"),
+                             ("管道", projects + "/p1/pipe")] {
+            let value = call(reader, "read", [path]).value as? String
+            check("read 拦下：\(name)", value?.hasPrefix("rejected:") == true, value ?? "nil")
+        }
+        check("list 一个文件拒绝", (call(reader, "list", [projects + "/p1/a.jsonl"]).value as? String)?.hasPrefix("rejected:") == true)
+        check("read 一个目录拒绝", (call(reader, "read", [projects + "/p1"]).value as? String)?.hasPrefix("rejected:") == true)
+        check("能读文件的插件不给打开网页", call(reader, "web").value as? Bool == false)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        check("打开网页的请求一个都没交出去", openedWeb.isEmpty)
+
+        let sid = "fbef61cd-4cf4-4c2e-b7a5-ae3865e72a32"
+        check("terminal.run：合格的交给终端", call(reader, "run", ["resume", ["dir": "/Users/me/x", "id": sid]]).value as? String == "true")
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        check("交出去的就是拼好的那一行", launched.map(\.line) == ["cd /Users/me/x && claude --resume \(sid)"], "\(launched)")
+        launched = []
+        for (name, params) in [("会话 ID 塞选项", ["dir": "/x", "id": "--dangerously-skip-permissions"] as [String: Any]),
+                               ("目录不是绝对路径", ["dir": "x", "id": sid]), ("参数是数字", ["dir": "/x", "id": 1]),
+                               ("缺参数", ["dir": "/x"]), ("多参数", ["dir": "/x", "id": sid, "more": "y"])] {
+            let value = call(reader, "run", ["resume", params]).value as? String
+            check("terminal.run 拦下：\(name)", value?.hasPrefix("rejected:blocked") == true, value ?? "nil")
+        }
+        // 数字转成字符串是合格的词，照样不收：类型不对说明插件写错了，不替它转
+        check("terminal.run 拦下：参数是数字（转成字符串也合格）", (call(reader, "run", ["pick", ["n": 123]]).value as? String)?
+              .hasPrefix("rejected:blocked") == true)
+        check("terminal.run 同一条命令参数是字符串放行", call(reader, "run", ["pick", ["n": "123"]]).value as? String == "true")
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        check("放行的那条交给了终端", launched.map(\.line) == ["tool 123"], "\(launched)")
+        launched = []
+        // 插件写错了循环调：10 秒内最多 3 次（上面已经成功交出去 2 次）
+        check("terminal.run 第 3 次放行", call(reader, "run", ["pick", ["n": "x"]]).value as? String == "true")
+        check("terminal.run 10 秒内第 4 次拒绝", call(reader, "run", ["pick", ["n": "y"]]).value as? String == "rejected:busy")
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        launched = []
+        check("terminal.run 没有这条命令拦下", (call(reader, "run", ["rm", ["dir": "/x", "id": sid]]).value as? String)?
+              .hasPrefix("rejected:blocked") == true)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+        check("拦下的一条都没交给终端", launched.isEmpty, "\(launched)")
+        check("terminal.command：拼好的那一行", call(reader, "line", ["resume", ["dir": "/opt/a b", "id": sid]]).value as? String
+              == "cd '/opt/a b' && claude --resume \(sid)")
+        check("terminal.command：不合格是 null", call(reader, "line", ["resume", ["dir": "/x", "id": "x"]]).value is NSNull
+              || call(reader, "line", ["resume", ["dir": "/x", "id": "x"]]).value == nil)
+        check("terminal.appName", call(reader, "appName").value as? String == "iTerm")
 
         if failures == 0 { print("全部通过") } else { fatalError("\(failures) 条没过") }
     }

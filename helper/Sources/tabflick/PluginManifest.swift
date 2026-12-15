@@ -33,6 +33,10 @@ struct PluginManifest: Equatable {
         case badCommand(String)
         /// 固定脚本不合规（名字、长度、或者出现了跳出那个 App 的写法，见 `PluginScriptPolicy`）
         case badScript(String)
+        /// `files` 里有不收的目录（见 `PluginFilePolicy`），或者能读文件的插件还要联网
+        case badFiles(String)
+        /// `terminal` 里的命令不合规（见 `PluginTerminalCommand`），或者能开终端的插件还要联网
+        case badTerminal(String)
     }
 
     let id: String
@@ -69,6 +73,10 @@ struct PluginManifest: Equatable {
     var app: PluginApp? = nil
     /// 搜索面板里的命令（挂在 `app` 下面，App 没装不出现），也是菜单栏二级菜单的内容
     var commands: [PluginCommand] = []
+    /// 能读的本机目录（2026-12-15，Claude Code 插件读会话），按 manifest 原样存（`~/…`），用时再展开。见 `PluginFilePolicy`
+    var files: [String] = []
+    /// 能在用户选的终端里执行的命令（2026-12-15），命令写死在这里，插件只能按名字调、填参数。见 `PluginTerminalCommand`
+    var terminal: [PluginTerminalCommand] = []
 
     /// id：小写字母开头，小写字母、数字、连字符，2–40 个。当目录名和存盘的键用，不能带路径字符。
     nonisolated static func isValidID(_ id: String) -> Bool {
@@ -184,6 +192,26 @@ struct PluginManifest: Equatable {
             case .failure(let problem): return .failure(problem)
             }
         }
+        // 读本机文件、开终端：同脚本那条，读到的东西（会话里可能有贴过的密钥）没有出口，所以不许联网
+        var files: [String] = []
+        if let value = json["files"] {
+            guard let list = value as? [Any], list.count <= PluginFilePolicy.maxRoots else { return .failure(.badFiles("files")) }
+            for item in list {
+                guard let root = item as? String, PluginFilePolicy.isValidRoot(root) else {
+                    return .failure(.badFiles(String(describing: item).prefix(80).description))
+                }
+                if !files.contains(root) { files.append(root) }
+            }
+            if !files.isEmpty, !hosts.isEmpty { return .failure(.badFiles("a plugin that reads files can't have hosts")) }
+        }
+        var terminal: [PluginTerminalCommand] = []
+        if let value = json["terminal"] {
+            switch PluginTerminalCommand.parseAll(value) {
+            case .success(let parsed): terminal = parsed
+            case .failure(let problem): return .failure(problem)
+            }
+            if !terminal.isEmpty, !hosts.isEmpty { return .failure(.badTerminal("a plugin that runs terminal commands can't have hosts")) }
+        }
         return .success(PluginManifest(
             id: id, version: version, names: names, summaries: localized(json["summary"]),
             symbol: (json["symbol"] as? String) ?? "puzzlepiece.fill",
@@ -193,7 +221,12 @@ struct PluginManifest: Equatable {
             listPlaceholders: localized(listInfo["placeholder"]), listEmpty: localized(listInfo["empty"]),
             usesUpDownColors: (settings?["upDownColors"] as? Bool) == true,
             choices: choices, inputs: inputs, links: PluginLink.parse(settings?["links"]),
-            app: app, commands: commands))
+            app: app, commands: commands, files: files, terminal: terminal))
+    }
+
+    /// 插件碰得到用户本机的东西（跑 App 脚本、读文件、开终端）：这种插件不许联网、不给 `openURL`。
+    var touchesLocalData: Bool {
+        !(app?.scripts.isEmpty ?? true) || !files.isEmpty || !terminal.isEmpty
     }
 
     /// `{"zh-Hans": "股票", "en": "Stocks"}` → 键统一成 `L10n.Language` 的写法；只给了一个字符串当英文。
@@ -508,5 +541,274 @@ enum PluginNetPolicy {
             if pattern.hasPrefix("*.") { return host.hasSuffix(String(pattern.dropFirst(1))) }
             return pattern == host
         }
+    }
+}
+
+// MARK: - 读本机文件
+
+/// 插件能读的本机目录（manifest 的 `"files": ["~/.claude/projects"]`，2026-12-15）。外部输入，每一条都要验。
+///
+/// 安全边界：
+/// - 只读、只能在家目录下的具体目录里（写 `~` 本身不收）；隐私受保护的（文稿、下载、桌面、照片…，读了系统会弹
+///   「TabFlick 想访问 X」）和放钥匙的（`.ssh`、`.aws`…）整个不收，`Library` 也不收（别的 App 的数据都在那）。
+/// - 运行时每次按真实路径（`realpath`，符号链接解开）核对还在声明的目录里，链接指到外面的不读。
+/// - 能读文件的插件不许联网（manifest 解析时拦 `hosts`，运行时不给 `openURL`）：读到的东西没有出口。
+enum PluginFilePolicy {
+    nonisolated static let maxRoots = 4
+    /// `files.list` 一次最多给这么多条
+    nonisolated static let maxListEntries = 5000
+    /// `files.read` 一次最多读这么多字节
+    nonisolated static let maxReadBytes = 1 << 20
+    /// 家目录下第一段是这些的不收（不分大小写：APFS 默认不分）
+    nonisolated static let deniedTopLevel: Set<String> = [
+        "library", "documents", "desktop", "downloads", "pictures", "movies", "music", "public",
+        "applications", ".trash", ".ssh", ".gnupg", ".aws", ".azure", ".kube", ".docker", ".config", ".netrc",
+    ]
+
+    /// `~/<一段或几段>`：每段非空、不是 `.` / `..`、没有控制字符和反斜杠，不以 `/` 结尾，最长 200。
+    nonisolated static func isValidRoot(_ path: String) -> Bool {
+        guard path.count <= 200, path.hasPrefix("~/") else { return false }
+        let parts = path.dropFirst(2).split(separator: "/", omittingEmptySubsequences: false)
+        guard let first = parts.first, !deniedTopLevel.contains(first.lowercased()) else { return false }
+        return parts.allSatisfy { part in
+            !part.isEmpty && part != "." && part != ".."
+                && !part.unicodeScalars.contains { $0.properties.generalCategory == .control || $0 == "\\" }
+        }
+    }
+
+    /// 声明的目录换成本机的绝对路径（家目录按 `NSHomeDirectory()`，校验程序用 CFFIXED_USER_HOME 指走）。
+    nonisolated static func expand(_ root: String) -> String? {
+        guard isValidRoot(root) else { return nil }
+        return NSHomeDirectory() + "/" + root.dropFirst(2)
+    }
+
+    /// `real` 在不在 `root` 里（两个都是 realpath 过的绝对路径）。按路径段比，`/a/bc` 不在 `/a/b` 里。
+    nonisolated static func contains(_ real: String, in root: String) -> Bool {
+        real == root || real.hasPrefix(root.hasSuffix("/") ? root : root + "/")
+    }
+
+    /// 真实路径（符号链接解开、`..` 化掉）；不存在就是 nil。别用 `URL.resolvingSymlinksInPath`：它会把
+    /// `/private/tmp` 反写回 `/tmp`（同扩展文件夹那条）。
+    nonisolated static func realPath(_ path: String) -> String? {
+        guard let resolved = Darwin.realpath(path, nil) else { return nil }
+        defer { free(resolved) }
+        return String(cString: resolved)
+    }
+
+    /// 插件传进来的路径（绝对路径，或者 `~/` 开头）→ 真实路径，必须落在某个声明的目录里，否则 nil。
+    /// 声明的目录本身也要解开再比，并且解开后还得在家目录里、不在不收的目录里（`~/.claude` 是指向「文稿」的链接时不读）。
+    nonisolated static func resolve(_ path: String, roots: [String]) -> String? {
+        guard !path.isEmpty, path.utf8.count <= 1024,
+              !path.unicodeScalars.contains(where: { $0.properties.generalCategory == .control }) else { return nil }
+        let expanded = path.hasPrefix("~/") ? NSHomeDirectory() + "/" + path.dropFirst(2) : path
+        guard expanded.hasPrefix("/"), let real = realPath(expanded), let home = realPath(NSHomeDirectory()) else { return nil }
+        return roots.contains { root in
+            guard let declared = expand(root), let rootReal = realPath(declared), contains(rootReal, in: home), rootReal != home,
+                  let first = rootReal.dropFirst(home.count + 1).split(separator: "/").first,
+                  !deniedTopLevel.contains(first.lowercased()) else { return false }
+            return contains(real, in: rootReal)
+        } ? real : nil
+    }
+}
+
+// MARK: - 在终端里执行命令
+
+/// 插件能让用户选的终端执行的一条命令（manifest 的
+/// `"terminal": {"resume": {"directory": "{dir}", "command": ["claude", "--resume", "{id}"], "params": {"dir": "directory", "id": "uuid"}}}`，
+/// 2026-12-15）。外部输入，每一项都要验。
+///
+/// 安全边界：
+/// - 命令写死在 manifest 里（跟着签名和 sha256），插件的 JS 只能按名字调、填参数，拼不出别的命令。
+/// - 参数只能整个占一项（`"{id}"`），类型只有三种，各有格式：目录（绝对路径）、会话 ID（UUID）、词（字母数字 `._-`）。
+///   **任何参数都不能以 `-` 开头**：防止填进去的值被当成选项（`--dangerously-skip-permissions`）。
+/// - 打进终端之前每一项由 TabFlick 加引号（`PluginShell.quote`），值里有空格、引号、`$`、`;` 都只是字面量。
+/// - 要执行的程序不能是 shell、解释器、删改文件和联网的工具（`deniedPrograms`）。
+/// - 能开终端的插件不许联网（同读文件那条）。
+struct PluginTerminalCommand: Equatable {
+    enum Kind: String, CaseIterable {
+        /// 绝对路径，不带反斜杠（不核对存不存在：「文稿」里的目录一 stat 系统就弹授权框，交给终端自己 cd，没有就报错）
+        case directory
+        /// 8-4-4-4-12 的十六进制
+        case uuid
+        /// 1–64 个字母、数字、`.` `_` `-`
+        case word
+    }
+
+    enum Part: Equatable {
+        case literal(String)
+        case param(String)
+    }
+
+    let name: String
+    /// 在哪个目录里执行（一个 `directory` 类型的参数名）；nil = 终端默认的目录
+    let directory: String?
+    let command: [Part]
+    let params: [String: Kind]
+
+    nonisolated static let maxCommands = 8
+    nonisolated static let maxParts = 16
+    nonisolated static let maxParams = 8
+
+    /// 不许当要执行的程序：shell、解释器、提权、删改文件、联网、拉起别的东西（按名字比，不分大小写；
+    /// 带版本号的解释器按前缀拦，见 `isAllowedProgram`）。这是白名单之外的第二道：商店只收官方插件、目录有签名和 sha256。
+    nonisolated static let deniedPrograms: Set<String> = [
+        "sh", "bash", "zsh", "fish", "csh", "tcsh", "ksh", "dash", "nu", "xonsh", "pwsh", "env", "exec", "eval",
+        "source", "command", "builtin", "nohup", "time", "xargs", "sudo", "su", "doas", "login", "osascript",
+        "osacompile", "python", "perl", "ruby", "node", "deno", "bun", "php", "lua", "tclsh", "awk", "sed", "find",
+        "rm", "rmdir", "mv", "cp", "dd", "ln", "chmod", "chown", "chflags", "xattr", "tee", "truncate", "shred",
+        "curl", "wget", "nc", "ncat", "netcat", "ssh", "scp", "sftp", "rsync", "ftp", "telnet", "open", "launchctl",
+        "defaults", "security", "kill", "killall", "pkill", "shutdown", "reboot", "halt", "diskutil", "hdiutil",
+        "crontab", "at", "git", "npm", "npx", "pnpm", "yarn", "pip", "pip3", "brew", "make", "docker",
+    ]
+    nonisolated static let deniedProgramPrefixes = ["python", "perl", "ruby", "node", "php", "lua", "pip"]
+
+    /// 程序名：字母、数字开头，字母、数字、`.` `_` `+` `-`，最长 64；不带路径（按用户 shell 里的 PATH、函数、别名找，
+    /// 和用户自己在终端里敲一样），不在禁用名单里。
+    nonisolated static func isAllowedProgram(_ name: String) -> Bool {
+        guard (1...64).contains(name.count), let first = name.unicodeScalars.first,
+              CharacterSet.alphanumerics.contains(first), first.isASCII,
+              name.unicodeScalars.allSatisfy({ $0.isASCII && (CharacterSet.alphanumerics.contains($0) || "._+-".unicodeScalars.contains($0)) })
+        else { return false }
+        let lower = name.lowercased()
+        return !deniedPrograms.contains(lower) && !deniedProgramPrefixes.contains { lower.hasPrefix($0) }
+    }
+
+    /// 写死的那几项：可打印 ASCII（同 App 脚本：同形字母能伪装），不能带 `{` `}`（半个占位符说不清是什么），最长 200。
+    nonisolated static func isValidLiteral(_ text: String) -> Bool {
+        (1...200).contains(text.count) && text.unicodeScalars.allSatisfy { (0x20...0x7E).contains($0.value) && $0 != "{" && $0 != "}" }
+    }
+
+    nonisolated private static func placeholder(_ text: String) -> String? {
+        guard text.hasPrefix("{"), text.hasSuffix("}"), text.count > 2 else { return nil }
+        return String(text.dropFirst().dropLast())
+    }
+
+    nonisolated static func parseAll(_ value: Any) -> Result<[PluginTerminalCommand], PluginManifest.Problem> {
+        guard let table = value as? [String: Any], table.count <= maxCommands else { return .failure(.badTerminal("terminal")) }
+        var out: [PluginTerminalCommand] = []
+        for name in table.keys.sorted() {
+            switch parse(name: name, table[name] as Any) {
+            case .success(let command): out.append(command)
+            case .failure(let problem): return .failure(problem)
+            }
+        }
+        return .success(out)
+    }
+
+    nonisolated static func parse(name: String, _ value: Any) -> Result<PluginTerminalCommand, PluginManifest.Problem> {
+        let bad = { (why: String) -> Result<PluginTerminalCommand, PluginManifest.Problem> in .failure(.badTerminal("\(name.prefix(30)): \(why)")) }
+        guard PluginChoice.isValidKey(name), let json = value as? [String: Any] else { return bad("name") }
+        var params: [String: Kind] = [:]
+        if let raw = json["params"] {
+            guard let table = raw as? [String: Any], table.count <= maxParams else { return bad("params") }
+            for (key, kind) in table {
+                guard PluginChoice.isValidKey(key), let text = kind as? String, let parsed = Kind(rawValue: text) else { return bad("param \(key.prefix(30))") }
+                params[key] = parsed
+            }
+        }
+        var directory: String?
+        if let raw = json["directory"] {
+            guard let text = raw as? String, let key = placeholder(text), params[key] == .directory else { return bad("directory") }
+            directory = key
+        }
+        guard let list = json["command"] as? [Any], (1...maxParts).contains(list.count) else { return bad("command") }
+        var parts: [Part] = []
+        for (index, item) in list.enumerated() {
+            guard let text = item as? String else { return bad("command") }
+            if let key = placeholder(text) {
+                // 程序名必须写死：参数当程序名等于让插件决定执行什么
+                guard index > 0, params[key] != nil else { return bad("param \(key.prefix(30))") }
+                parts.append(.param(key))
+            } else {
+                guard isValidLiteral(text), index > 0 || isAllowedProgram(text) else { return bad(index == 0 ? "program" : "literal") }
+                parts.append(.literal(text))
+            }
+        }
+        return .success(PluginTerminalCommand(name: name, directory: directory, command: parts, params: params))
+    }
+
+    /// 参数值合不合它的类型。**不以 `-` 开头**是每种类型都要的（目录是绝对路径，天然以 `/` 开头）。
+    nonisolated static func isValid(_ value: String, as kind: Kind) -> Bool {
+        guard !value.hasPrefix("-") else { return false }
+        switch kind {
+        case .directory:
+            // 反斜杠不收：fish 在单引号里认 `\'`，目录名里的 `\'` 能把引号提前闭合（zsh / bash 不会，但不赌用户用哪个 shell）
+            guard value.hasPrefix("/"), value.utf8.count <= 1024, !value.contains("\\"),
+                  !value.unicodeScalars.contains(where: { $0.properties.generalCategory == .control }) else { return false }
+            // 不收 `.` `..` 段：要的是一个说得清的目录，不是相对跳转
+            return !value.split(separator: "/").contains { $0 == "." || $0 == ".." }
+        case .uuid:
+            let groups = value.split(separator: "-", omittingEmptySubsequences: false)
+            return groups.map(\.count) == [8, 4, 4, 4, 12] && groups.allSatisfy { $0.allSatisfy(\.isHexDigit) && $0.allSatisfy(\.isASCII) }
+        case .word:
+            return (1...64).contains(value.count) && value.unicodeScalars.allSatisfy {
+                $0.isASCII && (CharacterSet.alphanumerics.contains($0) || "._-".unicodeScalars.contains($0)) }
+        }
+    }
+
+    /// 填参数 → 要交给终端的东西。缺参数、多参数（没声明过的）、值不合格式都是 nil。
+    nonisolated func request(_ values: [String: String], home: String = NSHomeDirectory()) -> PluginTerminalRequest? {
+        guard Set(values.keys).isSubset(of: Set(params.keys)) else { return nil }
+        for (key, kind) in params {
+            guard let value = values[key], Self.isValid(value, as: kind) else { return nil }
+        }
+        let argv = command.map { part -> String in
+            switch part {
+            case .literal(let text): return text
+            case .param(let key): return values[key]!
+            }
+        }
+        let dir = directory.flatMap { values[$0] }
+        let quoted = argv.map { PluginShell.quote($0, home: home) }.joined(separator: " ")
+        let line = dir.map { "cd " + PluginShell.quote($0, home: home) + " && " + quoted } ?? quoted
+        return PluginTerminalRequest(directory: dir, command: quoted, line: line)
+    }
+}
+
+/// 交给终端的一条命令（`PluginTerminalCommand.request` 拼好的）。
+struct PluginTerminalRequest: Equatable {
+    /// 在哪个目录里执行；nil = 终端默认的目录
+    let directory: String?
+    /// 不带 cd 的那一段（已加好引号）：终端能单独指定目录的（Ghostty、Muxy）用它
+    let command: String
+    /// 带 `cd 目录 && ` 的完整一行：直接敲进 shell 的（终端、iTerm、拷贝给「其他 App」）用它
+    let line: String
+}
+
+/// 敲进用户 shell 的那一行怎么加引号：sh / bash / zsh / fish 都认的单引号写法。
+enum PluginShell {
+    /// 不用加引号的字符。不含 `=`（zsh 里 `=ls` 开头会展开成路径）、`~`（单独处理）、`%`（zsh 的作业号）
+    nonisolated static let safe = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_./:@+,-")
+
+    /// 只由安全字符组成的原样给（终端里看着干净），否则整个包进单引号、里面的单引号写成 `'\''`。
+    /// 家目录下的路径写成 `~/…`（`~/` 后面那段照样按规则加引号，`~/'a b'` 在各家 shell 里都展开）。
+    nonisolated static func quote(_ text: String, home: String) -> String {
+        if !home.isEmpty, home.hasPrefix("/") {
+            if text == home { return "~" }
+            let prefix = home.hasSuffix("/") ? home : home + "/"
+            if text.hasPrefix(prefix), text.count > prefix.count { return "~/" + quote(String(text.dropFirst(prefix.count)), home: "") }
+        }
+        if !text.isEmpty, text.unicodeScalars.allSatisfy({ safe.contains($0) }) { return text }
+        return "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'"
+    }
+}
+
+/// Muxy 建终端要指定项目：挑目录包含它、路径最长的那个；都不包含（或者没给目录）用主目录项目；连主目录项目都没有用第一个。
+/// 纯函数，checks/plugin-manifest-check.swift 校验（TerminalLauncher.swift 带 AppKit，校验程序编不了它）。
+enum MuxyProjects {
+    struct Project: Equatable {
+        let id: String
+        let directory: String
+        let isHome: Bool
+    }
+
+    nonisolated static func pick(_ projects: [Project], for directory: String?) -> String? {
+        if let directory {
+            let best = projects
+                .filter { PluginFilePolicy.contains(directory, in: $0.directory) }
+                .max { $0.directory.count < $1.directory.count }
+            if let best { return best.id }
+        }
+        return (projects.first { $0.isHome } ?? projects.first)?.id
     }
 }

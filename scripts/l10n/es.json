@@ -501,5 +501,12 @@
   "Unmuted": "Sonido activado",
   "{0}. They may be waiting for you to save documents.": "{0}. Puede que esperen a que guardes documentos.",
   "The plugin list's signature doesn't match, so it wasn't used": "La firma de la lista de complementos no coincide, así que no se usó",
-  "{0} isn't installed": "{0} no está instalado"
+  "{0} isn't installed": "{0} no está instalado",
+  "Couldn't open in {0}": "No se pudo abrir en {0}",
+  "The command is copied.": "El comando está copiado.",
+  "Command copied": "Comando copiado",
+  "Paste it in {0} and press Return.": "Pégalo en {0} y pulsa ↩.",
+  "Terminal": "Terminal",
+  "Other App…": "Otra app…",
+  "Press Return to run the command in a new window. Other apps open the folder and the command is copied to the clipboard. Every plugin that uses a terminal shares this setting.": "Al pulsar ↩ el comando se ejecuta en una ventana nueva. Otras apps abren la carpeta y el comando se copia al portapapeles. Todos los complementos que usan un terminal comparten este ajuste."
 }

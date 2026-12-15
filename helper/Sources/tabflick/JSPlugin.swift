@@ -72,7 +72,9 @@ final class JSPlugin: Plugin {
                           symbol: symbol, subtitle: "", tint: tint, icon: icon, action: .pluginList(id))
     }
     var listPlaceholder: String? { pick(manifest.listPlaceholders) }
-    var hasOwnSettings: Bool { !manifest.choices.isEmpty || !manifest.inputs.isEmpty || manifest.usesUpDownColors }
+    var hasOwnSettings: Bool {
+        !manifest.choices.isEmpty || !manifest.inputs.isEmpty || manifest.usesUpDownColors || !manifest.terminal.isEmpty
+    }
     var usesNetwork: Bool { !manifest.hosts.isEmpty }
     /// 插件页「在搜索面板里」那一段：列表入口命令，加 App 插件的命令（每条都能设关键词）。
     var panelCommands: [PluginCommandInfo] {
@@ -110,10 +112,11 @@ final class JSPlugin: Plugin {
         let id = self.id
         // App 插件的行没给 icon 时画那个 App 的图标（同它的命令行），App 没装就照旧画字
         let appPath = manifest.app.flatMap { PluginAppSupport.appURL($0.bundleID)?.path }
+        let pluginIcon = icon
         // 首页不传第二个参数（插件那边是 undefined），老插件只认一个参数也照样能用
         runtime.call("list", scope.map { [query, $0] } ?? [query]) { value in
             MainActor.assumeIsolated {
-                done((value as? [Any]).map { JSPluginRows.parse($0, pluginID: id, appPath: appPath) })
+                done((value as? [Any]).map { JSPluginRows.parse($0, pluginID: id, appPath: appPath, pluginIcon: pluginIcon) })
             }
         }
     }
@@ -153,13 +156,13 @@ struct PluginTestResult: Equatable {
 }
 
 /// 插件 `list()` 回的数组 → 列表行。外部输入：每个字段都可能缺、类型都可能错，认不出的丢掉。
-///   `{id, title, badge, subtitle, value, detail, tone, spark: [数字], icon: {text, tint}, clock: "时区",
-///     actions: [{id, title, symbol, destructive, stay, clear, enter, placeholder, empty}]}`
+///   `{id, title, badge, subtitle, value, detail, tone, spark: [数字], icon: {text, tint} 或 {plugin: true}, clock: "时区",
+///     time: 毫秒, actions: [{id, title, symbol, destructive, stay, clear, enter, placeholder, empty}]}`
 enum JSPluginRows {
     static let maxRows = 60
     static let maxText = 120
 
-    @MainActor static func parse(_ items: [Any], pluginID: String, appPath: String? = nil) -> [PluginRow] {
+    @MainActor static func parse(_ items: [Any], pluginID: String, appPath: String? = nil, pluginIcon: NSImage? = nil) -> [PluginRow] {
         func text(_ value: Any?, limit: Int = maxText) -> String? {
             let raw: String?
             switch value {
@@ -206,7 +209,10 @@ enum JSPluginRows {
                 actions: actions,
                 // IANA 时区名（Asia/Tokyo）；认不出的当没写，退回 value
                 clock: (item["clock"] as? String).flatMap { $0.count <= 64 ? TimeZone(identifier: $0) : nil },
-                appPath: icon?["text"] == nil ? appPath : nil))
+                appPath: icon?["text"] == nil ? appPath : nil,
+                pluginIcon: (icon?["plugin"] as? Bool) == true ? pluginIcon : nil,
+                // 毫秒；0、负数、算不出来的当没给
+                time: (item["time"] as? NSNumber).map(\.doubleValue).flatMap { $0.isFinite && $0 > 0 ? $0 : nil }))
         }
         return rows
     }
@@ -443,7 +449,11 @@ enum JSPluginLoader {
                     scriptDenied: { [app = manifest.app] in
                         guard let app else { return }
                         MainActor.assumeIsolated { PluginAppSupport.reportScriptDenied(app.bundleID) }
-                    }))
+                    },
+                    runInTerminal: { request in MainActor.assumeIsolated { TerminalLauncher.run(request) } },
+                    terminalName: { TerminalPreference.currentName }))
+            // 终端名在插件队列上读（带锁的那份），先在主线程上建好偏好，读到的才是用户选的那个
+            if !manifest.terminal.isEmpty { _ = TerminalPreference.shared }
             // 图标读不出来不影响插件本身，退回符号、写一行日志
             let icon = manifest.icon.flatMap { path -> NSImage? in
                 let image = PluginIconLoader.load(dir.appendingPathComponent(path))

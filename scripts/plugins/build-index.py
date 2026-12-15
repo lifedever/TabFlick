@@ -110,6 +110,64 @@ def check_app(name, manifest, main_source):
             sys.exit(f"✗ {name}: 有 commands，register 里必须有 command")
 
 
+def swift_strings(name):
+    """从 PluginManifest.swift 里读一份字符串名单（`name: Set<String> = [...]` 或 `name = [...]`），两边只有一份。"""
+    source = open(MANIFEST_SWIFT, encoding="utf-8").read()
+    match = re.search(name + r"(?:: Set<String>)? = \[(.*?)\]", source, re.S)
+    if not match:
+        sys.exit(f"✗ 读不到 PluginManifest.swift 里的 {name}")
+    body = "\n".join(line.split("//")[0] for line in match.group(1).splitlines())
+    return set(re.findall(r'"([^"]+)"', body))
+
+
+def check_local(name, manifest):
+    """读本机文件（files）、在终端里执行命令（terminal）：同 PluginFilePolicy / PluginTerminalCommand 的规矩，
+    能做这两样的插件不许联网。TabFlick 装的时候也会拦，这里先拦是为了别把装不上的插件发出去。"""
+    files = manifest.get("files")
+    terminal = manifest.get("terminal")
+    if (files or terminal) and manifest.get("hosts"):
+        sys.exit(f"✗ {name}: 能读文件、开终端的插件不许联网（hosts 必须是空的）")
+    if files is not None:
+        denied = swift_strings("deniedTopLevel")
+        if not isinstance(files, list) or len(files) > 4:
+            sys.exit(f"✗ {name}: files 最多 4 个")
+        for path in files:
+            parts = path[2:].split("/") if isinstance(path, str) and path.startswith("~/") else []
+            if not parts or len(path) > 200 or parts[0].lower() in denied or any(p in ("", ".", "..") for p in parts) \
+                    or any(ord(c) < 32 or c in "\\\x7f" for c in path):
+                sys.exit(f"✗ {name}: files 里有不收的目录（只许 ~/ 下具体的目录，隐私和钥匙目录不收）：{path!r}")
+    if terminal is not None:
+        programs = swift_strings("deniedPrograms")
+        prefixes = swift_strings("deniedProgramPrefixes")
+        if not isinstance(terminal, dict) or len(terminal) > 8:
+            sys.exit(f"✗ {name}: terminal 最多 8 条命令")
+        for key, spec in terminal.items():
+            params = (spec or {}).get("params", {})
+            if not re.match(r"^[A-Za-z0-9_]{1,30}$", key) or not isinstance(params, dict) or len(params) > 8 \
+                    or any(not re.match(r"^[A-Za-z0-9_]{1,30}$", k) or v not in ("directory", "uuid", "word") for k, v in params.items()):
+                sys.exit(f"✗ {name}: terminal.{key} 的名字或参数不合规（参数类型只有 directory / uuid / word）")
+            directory = spec.get("directory")
+            if directory is not None and not (isinstance(directory, str) and directory.startswith("{") and directory.endswith("}")
+                                              and params.get(directory[1:-1]) == "directory"):
+                sys.exit(f"✗ {name}: terminal.{key}.directory 必须是一个 directory 类型的参数")
+            command = spec.get("command")
+            if not isinstance(command, list) or not 1 <= len(command) <= 16:
+                sys.exit(f"✗ {name}: terminal.{key}.command 要有 1–16 项")
+            for index, part in enumerate(command):
+                placeholder = isinstance(part, str) and len(part) > 2 and part.startswith("{") and part.endswith("}")
+                if placeholder:
+                    if index == 0 or part[1:-1] not in params:
+                        sys.exit(f"✗ {name}: terminal.{key} 的程序名不能是参数，参数要先在 params 里声明：{part!r}")
+                    continue
+                if not isinstance(part, str) or not 1 <= len(part) <= 200 or any(not 0x20 <= ord(c) <= 0x7E or c in "{}" for c in part):
+                    sys.exit(f"✗ {name}: terminal.{key} 里有不合规的一项（只许可打印 ASCII，不带花括号）：{part!r}")
+                if index == 0:
+                    lower = part.lower()
+                    if not re.match(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$", part) or lower in programs \
+                            or any(lower.startswith(p) for p in prefixes):
+                        sys.exit(f"✗ {name}: terminal.{key} 的程序名不收（shell、解释器、删改文件和联网的工具都不行）：{part!r}")
+
+
 def plugin_files(directory):
     out = []
     for base, dirs, files in os.walk(directory):
@@ -144,6 +202,7 @@ def build():
             sys.exit(f"✗ {name}: 没有入口脚本 {main}")
         source = open(os.path.join(directory, main), encoding="utf-8").read()
         check_app(name, manifest, source)
+        check_local(name, manifest)
         # 要用户填东西的插件必须能测试（设置页的「测试」按钮，用户 2026-11-06：「不然填进去都不知道能不能用」）
         if (manifest.get("settings") or {}).get("inputs"):
             if not re.search(r"register\(\{[\s\S]*?\btest\b", source):

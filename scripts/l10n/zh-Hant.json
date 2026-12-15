@@ -501,5 +501,12 @@
   "Unmuted": "已取消靜音",
   "{0}. They may be waiting for you to save documents.": "{0}。可能在等你儲存文件。",
   "The plugin list's signature doesn't match, so it wasn't used": "外掛程式列表的簽章對不上，沒有使用",
-  "{0} isn't installed": "沒有安裝 {0}"
+  "{0} isn't installed": "沒有安裝 {0}",
+  "Couldn't open in {0}": "無法在 {0} 中打開",
+  "The command is copied.": "指令已拷貝。",
+  "Command copied": "已拷貝指令",
+  "Paste it in {0} and press Return.": "在 {0} 中貼上後按 ↩。",
+  "Terminal": "終端機",
+  "Other App…": "其他 App…",
+  "Press Return to run the command in a new window. Other apps open the folder and the command is copied to the clipboard. Every plugin that uses a terminal shares this setting.": "按 ↩ 時在新視窗執行指令。其他 App 會打開對應的資料夾，指令拷貝到剪貼簿。用到終端機的外掛程式都用這一項。"
 }

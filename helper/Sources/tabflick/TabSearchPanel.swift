@@ -3305,7 +3305,10 @@ private struct SearchRowIcon: View {
     private var content: some View {
         switch row {
         case .pluginItem(let r):
-            if r.appPath != nil, let icon {
+            if let pluginIcon = r.pluginIcon {
+                // 插件自己的图标（Claude Code 的会话行）：同插件入口命令那一块，别的插件图标也是这么画
+                PluginIconTile(icon: pluginIcon, symbol: "puzzlepiece.fill", tint: .gray, side: tileSide)
+            } else if r.appPath != nil, let icon {
                 Image(nsImage: icon.image).resizable().interpolation(.high).scaledToFit()
                     .frame(width: appSide, height: appSide)
             } else {
@@ -3849,7 +3852,7 @@ private struct SearchRowView: View {
     }
 }
 
-/// 插件列表一行的行尾：迷你走势线、数值、涨跌胶囊（股票的现价和涨跌幅）。数字等宽，上下行对得齐。
+/// 插件列表一行的行尾：迷你走势线、数值、涨跌胶囊（股票的现价和涨跌幅）、「x 前」。数字等宽，上下行对得齐。
 private struct PluginRowTrailing: View {
     let row: PluginRow
 
@@ -3876,6 +3879,12 @@ private struct PluginRowTrailing: View {
                     .padding(.vertical, 2)
                     .background(RoundedRectangle(cornerRadius: 5, style: .continuous)
                         .fill(row.tone == .up || row.tone == .down ? color.opacity(0.12) : Color.primary.opacity(0.06)))
+            }
+            // 同面板里其他列表的「x 前」（标签、App、文件）：浅灰小字，不垫底
+            if let time = row.time, let ago = relativeTime(msEpoch: time) {
+                Text(ago)
+                    .font(.system(size: 10))
+                    .foregroundStyle(Color.primary.opacity(0.30))
             }
         }
     }

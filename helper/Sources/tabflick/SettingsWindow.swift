@@ -1376,6 +1376,12 @@ private struct PluginPane: View {
                     .disabled(!enabled)
             }
 
+            // 能在终端里执行命令的插件（Claude Code 继续会话）：选哪个终端
+            if (plugin as? JSPlugin)?.manifest.terminal.isEmpty == false {
+                TerminalPickerSection()
+                    .disabled(!enabled)
+            }
+
             // 只给声明了要它的插件（股票）：V2EX 这类没有涨跌的不该出现（用户 2026-11-06 截图）
             if (plugin as? JSPlugin)?.manifest.usesUpDownColors == true {
                 Section {

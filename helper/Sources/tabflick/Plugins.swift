@@ -144,6 +144,11 @@ struct PluginRow: Equatable {
     var clock: TimeZone? = nil
     /// App 插件的行没给文字图标时画这个 App 的图标（路径；同 App 插件的命令行）。App 没装是 nil
     var appPath: String? = nil
+    /// 行首画插件自己的图标（`icon: {plugin: true}`，2026-12-15：Claude Code 的会话一行一个 Claude logo）。
+    /// 插件没有图标时是 nil，退回文字块
+    var pluginIcon: NSImage? = nil
+    /// 行尾的「x 前」（`time`，毫秒）：TabFlick 自己写，和面板里其他列表同一个样子（浅灰小字），跟着界面语言走
+    var time: Double? = nil
 
     static let maxSpark = 64
 }

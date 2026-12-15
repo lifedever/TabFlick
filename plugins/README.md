@@ -192,6 +192,38 @@ tabflick.register({
 
 插件用 `tabflick.settings.get(key)` 读，每次现读，用户改了下一次调用就生效。
 
+## 读本机文件、在终端里执行命令
+
+给只在本机上的东西做列表（Claude Code 的会话），回车在用户选的终端里执行一条命令（`claude --resume <会话 ID>`）。需要 TabFlick 0.30.0（`tabflick.features` 里有 `"files"` 和 `"terminal"`），manifest 写上 `minAppVersion`。参考 `claude-code`。
+
+```json
+"files": ["~/.claude/projects"],
+"terminal": {
+  "resume": {
+    "directory": "{dir}",
+    "command": ["claude", "--resume", "{id}"],
+    "params": { "dir": "directory", "id": "uuid" }
+  }
+}
+```
+
+```js
+const projects = await tabflick.files.list("~/.claude/projects")
+const tail = await tabflick.files.read(path, { from: "end", bytes: 64 * 1024 })
+await tabflick.terminal.run("resume", { dir: "/Users/me/Dev/app", id: sessionID })
+```
+
+- `files`：能读的目录，最多 4 个，`~/` 开头、具体到某个目录（不能是 `~` 本身，不含 `..`）。**只读**。不收「文稿」「下载」「桌面」「图片」「影片」「音乐」（读了系统会弹授权框）、`~/Library`（别的 App 的数据都在那）、放钥匙的（`.ssh`、`.aws`、`.gnupg`、`.config`…）。完整的名单在 `PluginManifest.swift` 的 `PluginFilePolicy.deniedTopLevel`。
+- 每次读之前 TabFlick 按真实路径核对还在声明的目录里：符号链接指到外面的不读，`files.list` 也不列符号链接。
+- `terminal`：命令写死在这里，最多 8 条。插件只能按名字调、填参数，**拼不出别的命令**。
+  - `command` 第一项是要执行的程序名（不带路径，和用户在终端里敲的一样，按用户 shell 里的 PATH、函数、别名找）。shell、解释器、删改文件和联网的工具都不收（`sh` `zsh` `python` `node` `osascript` `rm` `curl` `sudo`…，名单在 `PluginTerminalCommand.deniedPrograms`）。其余各项是固定的字面量（可打印 ASCII，不带花括号），或者整项是一个参数 `"{名字}"`。
+  - `params`：参数名 → 类型，只有三种：`directory`（绝对路径，不带 `..`、反斜杠、换行）、`uuid`（8-4-4-4-12 的十六进制）、`word`（1–64 个字母、数字、`.` `_` `-`）。**任何参数都不能以 `-` 开头**（防止被当成选项）。参数缺了、多了、不是字符串、不合格式，整条不执行。
+  - `directory`：在哪个目录里执行，是一个 `directory` 类型的参数。
+  - 每一项由 TabFlick 加引号，再敲进终端里的交互式 shell 执行（不是直接执行程序），所以用户自己定义的 shell 函数、别名照常生效。
+  - 用哪个终端由用户在插件页里选（终端、iTerm、Ghostty、Muxy，或者其他 App），所有用到终端的插件共用一个选择。选了「其他 App」的，TabFlick 用它打开目录，命令拷到剪贴板让用户自己粘贴。
+  - 同一个插件 10 秒内最多执行 3 次。
+- **有 `files` 或 `terminal` 的插件不能联网**：`hosts` 必须是空的，`tabflick.openURL` 也不能用。读到的东西没有出口。
+
 ## 图标
 
 插件在设置侧边栏（22pt）、插件总览（26pt）、插件页（40pt）、搜索面板（17pt）、菜单栏（16pt）、商店里都画同一个图标。
@@ -237,6 +269,7 @@ tabflick.register({
   spark: [1440, 1445, 1452],   // 行尾的迷你走势线
   icon: { text: "沪", tint: "red" },   // 行首的方块：一两个字 + 底色（也认 #RRGGBB）
   clock: "Asia/Tokyo",         // 行尾画这个时区的「时:分:秒」，每秒走一下，代替 value
+  time: 1765765200000,         // 行尾的「x 前」（毫秒），TabFlick 自己写，和面板里其他列表一样
   actions: [
     { id: "open", title: "打开行情页", symbol: "safari.fill" },
     { id: "remove", title: "移出自选", symbol: "minus.circle.fill", destructive: true, stay: true },
@@ -246,6 +279,8 @@ tabflick.register({
 
 - 一份列表最多 60 行，文字最长 120 个字，认不出的字段丢掉。
 - App 插件的行不给 `icon` 时，行首画那个 App 的图标（App 装着时；同它的命令行）。
+- `icon: { plugin: true }`：行首画插件自己的图标（每行都是同一个，适合整张列表都是同一种东西，参考 `claude-code`）。插件没有图标时退回文字块。需要 `tabflick.features` 里有 `"pluginIcon"`。
+- `time`：行尾的「x 前」由 TabFlick 按界面语言写，样子和面板里标签、App、文件的时间一样（浅灰小字，不垫底）。时间不该放进 `detail` 的胶囊里。需要 `tabflick.features` 里有 `"time"`，老版本照样用 `detail`。
 - `actions` 第一个是回车做的事，最多 10 个。`symbol` 是 SF Symbol 名。`destructive` 标红排最后；`stay` 做完面板不关、列表重新取一次（加入 / 移出自选）；`clear` 做完清空输入、回到列表首页，游标落在这一行（搜到了加进自选之后回到自选）；`enter` 不调 `perform`，而是进这一行的下一层（见「多层列表」）。不带 `stay`、`enter` 的动作先关面板再做（打开网页）。
 - `clock` 是 IANA 时区名，认不出的当没写。为了老版本的 TabFlick（`tabflick.features` 里没有 `"clock"`），`value` 里照样写一个时间。
 
@@ -285,17 +320,22 @@ tabflick.register({
 | API | 说明 |
 |---|---|
 | `tabflick.locale` | 界面语言：`zh` `zh-Hant` `en` `ja` `ko` `es` `fr` `de` |
-| `tabflick.features` | 这个版本的 TabFlick 认哪些后来加的能力：`"enter"`（多层列表）、`"clock"`（行尾走秒的钟）、`"app"`（App 插件）、`"appSocket"`（`app.sockets` 和 `app.request`）。老版本没有这一项，用之前先判断 |
+| `tabflick.features` | 这个版本的 TabFlick 认哪些后来加的能力：`"enter"`（多层列表）、`"clock"`（行尾走秒的钟）、`"app"`（App 插件）、`"appSocket"`（`app.sockets` 和 `app.request`）、`"files"`（`tabflick.files`）、`"terminal"`（`tabflick.terminal`）、`"time"`（行的 `time`）、`"pluginIcon"`（行的 `icon: {plugin: true}`）。老版本没有这一项，用之前先判断 |
 | `tabflick.fetch(url, {method, headers, body, encoding})` | 返回 `Promise<{status, text}>`。只能去 `hosts` 里的主机（重定向也算），只走 https；`method` 只认 GET / POST；`encoding: "gbk"` 按 GBK 解码；`Host`、`Cookie` 头会被丢掉。单次请求 8 秒超时，响应最大 4 MB |
 | `tabflick.storage.get(key)` / `set(key, value)` / `remove(key)` | 插件自己的存储，按 JSON 的规则存（函数、`undefined` 存不进去），整份最多 1 MB。更新插件不丢，卸载时用户可以选择留着 |
 | `tabflick.settings.get(key)` | 读 manifest 里声明的设置项。文本框没填是空串 |
 | `tabflick.toast(text, detail)` | 屏幕底部的轻提示 |
 | `tabflick.copy(text)` | 拷贝到剪贴板 |
-| `tabflick.openURL(url)` | 用默认浏览器打开，只认 http(s)。有 `app.scripts` 的插件不能用 |
+| `tabflick.openURL(url)` | 用默认浏览器打开，只认 http(s)。有 `app.scripts`、`files`、`terminal` 的插件不能用 |
 | `tabflick.openSettings()` | 打开设置里这个插件的那一页（没填 Key 时引导用户去填） |
 | `tabflick.app.open(url, {activate})` | App 插件：把网址交给那个 App 打开，scheme 必须在 `app.schemes` 里。`activate` 默认 `true`；截图这类传 `false`，不然前台窗口在截图那一刻就失焦了。返回 `false` = 被拦下 |
 | `tabflick.app.runScript(name)` | App 插件：跑 `app.scripts` 里那一段，返回 `Promise<输出>`。没授权以 `"not permitted"` 拒绝，别的失败以 osascript 的报错拒绝 |
 | `tabflick.app.request(socket, body)` | App 插件：和 `app.sockets` 里那个 socket 说一次话，返回 `Promise<回包文本>`。`body` 是字符串或能转成 JSON 的对象，最大 64 KB；回包最大 4 MB，收发各 2 秒超时，同时最多 2 个。App 没开以 `"not running"` 拒绝，对端不是那个 App 以 `"blocked: not the app"` 拒绝 |
+| `tabflick.files.list(dir)` | 读本机文件：列一层，返回 `Promise<[{name, path, size, modified, dir}]>`，按名字排，只有目录和普通文件（不列符号链接），最多 5000 条。`modified` 是毫秒。路径可以是 `~/` 开头或绝对路径，必须在 `files` 声明的目录里 |
+| `tabflick.files.read(file, {from, bytes})` | 读本机文件：`from: "end"` 读结尾、默认读开头，`bytes` 默认 64 KB、最多 1 MB，返回 `Promise<{text, size, modified, offset}>`。UTF-8 解不开的字节换成 �；从结尾读且 `offset > 0` 时第一行可能是半截的。不存在、不许读都以一句原因拒绝 |
+| `tabflick.terminal.run(name, params)` | 在用户选的终端里执行 `terminal` 里的那条命令，参数值都是字符串。返回 `Promise<true>`；没有这条命令、参数不合格式以 `"blocked: …"` 拒绝，执行太频繁以 `"busy"` 拒绝。终端打不开由 TabFlick 自己弹提示 |
+| `tabflick.terminal.command(name, params)` | 拼好的那一行（`cd 目录 && 命令`，已加引号），参数不合格式是 `null`。给「拷贝命令」用 |
+| `tabflick.terminal.appName()` | 用户选的终端叫什么（「iTerm」「终端」），写动作名用 |
 | `console.log` / `console.error` | 写进 TabFlick 的日志 |
 | `setTimeout(fn, ms)` | 最长 60 秒 |
 

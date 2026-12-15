@@ -501,5 +501,12 @@
   "Unmuted": "Ton an",
   "{0}. They may be waiting for you to save documents.": "{0}. Möglicherweise warten sie darauf, dass Dokumente gesichert werden.",
   "The plugin list's signature doesn't match, so it wasn't used": "Die Signatur der Plug-in-Liste stimmt nicht, daher wurde sie nicht verwendet",
-  "{0} isn't installed": "{0} ist nicht installiert"
+  "{0} isn't installed": "{0} ist nicht installiert",
+  "Couldn't open in {0}": "Konnte nicht in {0} geöffnet werden",
+  "The command is copied.": "Der Befehl ist kopiert.",
+  "Command copied": "Befehl kopiert",
+  "Paste it in {0} and press Return.": "In {0} einsetzen und ↩ drücken.",
+  "Terminal": "Terminal",
+  "Other App…": "Andere App …",
+  "Press Return to run the command in a new window. Other apps open the folder and the command is copied to the clipboard. Every plugin that uses a terminal shares this setting.": "↩ führt den Befehl in einem neuen Fenster aus. Andere Apps öffnen den Ordner, der Befehl wird in die Zwischenablage kopiert. Alle Plug-ins, die ein Terminal nutzen, verwenden diese Einstellung."
 }

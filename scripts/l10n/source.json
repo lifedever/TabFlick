@@ -5,10 +5,10 @@
   "refs": [
    "AppCommands.swift:134",
    "AppCommands.swift:139",
-   "JSPlugin.swift:344",
-   "JSPlugin.swift:351",
-   "JSPlugin.swift:360",
-   "JSPlugin.swift:368"
+   "JSPlugin.swift:350",
+   "JSPlugin.swift:357",
+   "JSPlugin.swift:366",
+   "JSPlugin.swift:374"
   ]
  },
  {
@@ -16,7 +16,8 @@
   "zh": "系统设置 → 隐私与安全性 → 自动化里允许 TabFlick 控制「{0}」。",
   "refs": [
    "AppCommands.swift:135",
-   "JSPlugin.swift:369"
+   "JSPlugin.swift:375",
+   "TerminalLauncher.swift:206"
   ]
  },
  {
@@ -108,7 +109,7 @@
   "refs": [
    "AppSettings.swift:54",
    "TabSearchPanel.swift:41",
-   "TabSearchPanel.swift:3535"
+   "TabSearchPanel.swift:3538"
   ]
  },
  {
@@ -125,7 +126,7 @@
   "refs": [
    "AppSettings.swift:56",
    "TabSearchPanel.swift:39",
-   "TabSearchPanel.swift:3532"
+   "TabSearchPanel.swift:3535"
   ]
  },
  {
@@ -361,7 +362,7 @@
   "zh": "在快捷搜索里打开",
   "refs": [
    "BuiltinPlugins.swift:180",
-   "Plugins.swift:450"
+   "Plugins.swift:455"
   ]
  },
  {
@@ -383,7 +384,7 @@
   "zh": "端口 {0}",
   "refs": [
    "BuiltinPlugins.swift:199",
-   "TabSearchPanel.swift:3996"
+   "TabSearchPanel.swift:4005"
   ]
  },
  {
@@ -456,7 +457,7 @@
   "zh": "「{0}」还没退出",
   "refs": [
    "BuiltinPlugins.swift:237",
-   "TabSearchPanel.swift:4193"
+   "TabSearchPanel.swift:4202"
   ]
  },
  {
@@ -471,7 +472,7 @@
   "zh": "没有权限结束「{0}」",
   "refs": [
    "BuiltinPlugins.swift:243",
-   "TabSearchPanel.swift:4199"
+   "TabSearchPanel.swift:4208"
   ]
  },
  {
@@ -479,7 +480,7 @@
   "zh": "没能结束「{0}」",
   "refs": [
    "BuiltinPlugins.swift:245",
-   "TabSearchPanel.swift:4201"
+   "TabSearchPanel.swift:4210"
   ]
  },
  {
@@ -671,8 +672,8 @@
   "key": "{0} isn't installed",
   "zh": "没有安装 {0}",
   "refs": [
-   "JSPlugin.swift:306",
-   "JSPlugin.swift:345"
+   "JSPlugin.swift:312",
+   "JSPlugin.swift:351"
   ]
  },
  {
@@ -1051,7 +1052,7 @@
   "key": "Loading…",
   "zh": "正在读取…",
   "refs": [
-   "Plugins.swift:402",
+   "Plugins.swift:407",
    "TabSearchPanel.swift:2999",
    "TabSearchPanel.swift:3005"
   ]
@@ -1060,7 +1061,7 @@
   "key": "Not updated",
   "zh": "数据未更新",
   "refs": [
-   "Plugins.swift:445"
+   "Plugins.swift:450"
   ]
  },
  {
@@ -1574,7 +1575,7 @@
   "zh": "在菜单栏显示",
   "refs": [
    "SettingsWindow.swift:600",
-   "SettingsWindow.swift:1391"
+   "SettingsWindow.swift:1397"
   ]
  },
  {
@@ -1589,7 +1590,7 @@
   "zh": "{0} 个",
   "refs": [
    "SettingsWindow.swift:611",
-   "SettingsWindow.swift:1609"
+   "SettingsWindow.swift:1615"
   ]
  },
  {
@@ -1611,7 +1612,7 @@
   "zh": "菜单栏",
   "refs": [
    "SettingsWindow.swift:624",
-   "SettingsWindow.swift:1405"
+   "SettingsWindow.swift:1411"
   ]
  },
  {
@@ -2001,133 +2002,133 @@
   "key": "Adds “{0}” to the menu bar menu; hover it to see the contents.",
   "zh": "状态栏菜单里多一行「{0}」，展开看内容。",
   "refs": [
-   "SettingsWindow.swift:1400"
+   "SettingsWindow.swift:1406"
   ]
  },
  {
   "key": "Type a keyword and this item comes first; ↩ runs it. Separate keywords with spaces. Leave it empty to search by name.",
   "zh": "打出关键词，这一项排在最前，回车就执行。多个关键词用空格分开，不填就按名字搜。",
   "refs": [
-   "SettingsWindow.swift:1441"
+   "SettingsWindow.swift:1447"
   ]
  },
  {
   "key": "Test",
   "zh": "测试",
   "refs": [
-   "SettingsWindow.swift:1487"
+   "SettingsWindow.swift:1493"
   ]
  },
  {
   "key": "Testing…",
   "zh": "正在测试…",
   "refs": [
-   "SettingsWindow.swift:1499"
+   "SettingsWindow.swift:1505"
   ]
  },
  {
   "key": "Couldn't run the test",
   "zh": "没能测试",
   "refs": [
-   "SettingsWindow.swift:1526"
+   "SettingsWindow.swift:1532"
   ]
  },
  {
   "key": "No response",
   "zh": "没有回应",
   "refs": [
-   "SettingsWindow.swift:1531"
+   "SettingsWindow.swift:1537"
   ]
  },
  {
   "key": "Try again in a moment.",
   "zh": "过一会儿再试。",
   "refs": [
-   "SettingsWindow.swift:1532"
+   "SettingsWindow.swift:1538"
   ]
  },
  {
   "key": "Up and down colors",
   "zh": "涨跌颜色",
   "refs": [
-   "SettingsWindow.swift:1594"
+   "SettingsWindow.swift:1600"
   ]
  },
  {
   "key": "Red up, green down",
   "zh": "红涨绿跌",
   "refs": [
-   "SettingsWindow.swift:1595"
+   "SettingsWindow.swift:1601"
   ]
  },
  {
   "key": "Green up, red down",
   "zh": "绿涨红跌",
   "refs": [
-   "SettingsWindow.swift:1596"
+   "SettingsWindow.swift:1602"
   ]
  },
  {
   "key": "Show",
   "zh": "列几个",
   "refs": [
-   "SettingsWindow.swift:1607"
+   "SettingsWindow.swift:1613"
   ]
  },
  {
   "key": "Sort by",
   "zh": "排序",
   "refs": [
-   "SettingsWindow.swift:1612"
+   "SettingsWindow.swift:1618"
   ]
  },
  {
   "key": "Version {0}",
   "zh": "版本 {0}",
   "refs": [
-   "SettingsWindow.swift:1637"
+   "SettingsWindow.swift:1643"
   ]
  },
  {
   "key": "What's New",
   "zh": "本版更新内容",
   "refs": [
-   "SettingsWindow.swift:1642"
+   "SettingsWindow.swift:1648"
   ]
  },
  {
   "key": "MRU tab switching, plus tab management and pins that persist.",
   "zh": "按最近使用顺序切换标签，外加标签管理和置顶常驻。",
   "refs": [
-   "SettingsWindow.swift:1649"
+   "SettingsWindow.swift:1655"
   ]
  },
  {
   "key": "Sponsor",
   "zh": "赞助开发",
   "refs": [
-   "SettingsWindow.swift:1663"
+   "SettingsWindow.swift:1669"
   ]
  },
  {
   "key": "Website",
   "zh": "官网",
   "refs": [
-   "SettingsWindow.swift:1668"
+   "SettingsWindow.swift:1674"
   ]
  },
  {
   "key": "Report an Issue",
   "zh": "反馈问题",
   "refs": [
-   "SettingsWindow.swift:1672"
+   "SettingsWindow.swift:1678"
   ]
  },
  {
   "key": "Installing…",
   "zh": "安装中…",
   "refs": [
-   "SettingsWindow.swift:1691",
+   "SettingsWindow.swift:1697",
    "UpdateDialog.swift:185"
   ]
  },
@@ -2135,28 +2136,28 @@
   "key": "Downloading…",
   "zh": "下载中…",
   "refs": [
-   "SettingsWindow.swift:1693"
+   "SettingsWindow.swift:1699"
   ]
  },
  {
   "key": "Update to {0}…",
   "zh": "更新到 {0}…",
   "refs": [
-   "SettingsWindow.swift:1695"
+   "SettingsWindow.swift:1701"
   ]
  },
  {
   "key": "Checking…",
   "zh": "检查中…",
   "refs": [
-   "SettingsWindow.swift:1704"
+   "SettingsWindow.swift:1710"
   ]
  },
  {
   "key": "Check for Updates",
   "zh": "检查更新",
   "refs": [
-   "SettingsWindow.swift:1706"
+   "SettingsWindow.swift:1712"
   ]
  },
  {
@@ -2803,7 +2804,7 @@
   "zh": "关闭标签",
   "refs": [
    "TabSearchPanel.swift:436",
-   "TabSearchPanel.swift:3748"
+   "TabSearchPanel.swift:3751"
   ]
  },
  {
@@ -3170,129 +3171,181 @@
   "key": "Browser bookmark",
   "zh": "浏览器书签",
   "refs": [
-   "TabSearchPanel.swift:3534"
+   "TabSearchPanel.swift:3537"
   ]
  },
  {
   "key": "Folder",
   "zh": "文件夹",
   "refs": [
-   "TabSearchPanel.swift:3537"
+   "TabSearchPanel.swift:3540"
   ]
  },
  {
   "key": "Open “{0}”",
   "zh": "打开「{0}」",
   "refs": [
-   "TabSearchPanel.swift:3538"
+   "TabSearchPanel.swift:3541"
   ]
  },
  {
   "key": "{0} Web App",
   "zh": "{0} 网页应用",
   "refs": [
-   "TabSearchPanel.swift:3550"
+   "TabSearchPanel.swift:3553"
   ]
  },
  {
   "key": "Web App",
   "zh": "网页应用",
   "refs": [
-   "TabSearchPanel.swift:3551",
-   "TabSearchPanel.swift:3600"
+   "TabSearchPanel.swift:3554",
+   "TabSearchPanel.swift:3603"
   ]
  },
  {
   "key": "App",
   "zh": "应用",
   "refs": [
-   "TabSearchPanel.swift:3568",
-   "TabSearchPanel.swift:3600"
+   "TabSearchPanel.swift:3571",
+   "TabSearchPanel.swift:3603"
   ]
  },
  {
   "key": "{0} processes",
   "zh": "{0} 个进程",
   "refs": [
-   "TabSearchPanel.swift:3568"
+   "TabSearchPanel.swift:3571"
   ]
  },
  {
   "key": "Running",
   "zh": "运行中",
   "refs": [
-   "TabSearchPanel.swift:3691"
+   "TabSearchPanel.swift:3694"
   ]
  },
  {
   "key": "Press ↩ again to confirm",
   "zh": "再按 ↩ 确认",
   "refs": [
-   "TabSearchPanel.swift:3732"
+   "TabSearchPanel.swift:3735"
   ]
  },
  {
   "key": "Duplicate",
   "zh": "重复",
   "refs": [
-   "TabSearchPanel.swift:3762"
+   "TabSearchPanel.swift:3765"
   ]
  },
  {
   "key": "{0} more tab(s) with this page are open; ⌘↩ closes them",
   "zh": "还开着 {0} 个同样的页面，⌘↩ 可以一起关掉",
   "refs": [
-   "TabSearchPanel.swift:3768"
+   "TabSearchPanel.swift:3771"
   ]
  },
  {
   "key": "Current",
   "zh": "当前",
   "refs": [
-   "TabSearchPanel.swift:3772",
-   "TabSearchPanel.swift:3812"
+   "TabSearchPanel.swift:3775",
+   "TabSearchPanel.swift:3815"
   ]
  },
  {
   "key": "Exited",
   "zh": "已退出",
   "refs": [
-   "TabSearchPanel.swift:3822"
+   "TabSearchPanel.swift:3825"
   ]
  },
  {
   "key": "Quitting",
   "zh": "正在退出",
   "refs": [
-   "TabSearchPanel.swift:3826"
+   "TabSearchPanel.swift:3829"
   ]
  },
  {
   "key": "Killing",
   "zh": "正在结束",
   "refs": [
-   "TabSearchPanel.swift:3826"
+   "TabSearchPanel.swift:3829"
   ]
  },
  {
   "key": "Ports {0}",
   "zh": "端口 {0}",
   "refs": [
-   "TabSearchPanel.swift:3996"
+   "TabSearchPanel.swift:4005"
   ]
  },
  {
   "key": "Use Force Kill in the ⌘↩ actions.",
   "zh": "⌘↩ 里可以强制结束。",
   "refs": [
-   "TabSearchPanel.swift:4194"
+   "TabSearchPanel.swift:4203"
   ]
  },
  {
   "key": "iCloud Drive",
   "zh": "iCloud 云盘",
   "refs": [
-   "TabSearchPanel.swift:4408"
+   "TabSearchPanel.swift:4417"
+  ]
+ },
+ {
+  "key": "Couldn't open in {0}",
+  "zh": "没能在 {0} 里打开",
+  "refs": [
+   "TerminalLauncher.swift:205",
+   "TerminalLauncher.swift:210",
+   "TerminalLauncher.swift:239",
+   "TerminalLauncher.swift:310"
+  ]
+ },
+ {
+  "key": "The command is copied.",
+  "zh": "命令已拷贝。",
+  "refs": [
+   "TerminalLauncher.swift:311"
+  ]
+ },
+ {
+  "key": "Command copied",
+  "zh": "已拷贝命令",
+  "refs": [
+   "TerminalLauncher.swift:313"
+  ]
+ },
+ {
+  "key": "Paste it in {0} and press Return.",
+  "zh": "在 {0} 里粘贴后回车。",
+  "refs": [
+   "TerminalLauncher.swift:314"
+  ]
+ },
+ {
+  "key": "Terminal",
+  "zh": "终端",
+  "refs": [
+   "TerminalLauncher.swift:369"
+  ]
+ },
+ {
+  "key": "Other App…",
+  "zh": "其他 App…",
+  "refs": [
+   "TerminalLauncher.swift:388"
+  ]
+ },
+ {
+  "key": "Press Return to run the command in a new window. Other apps open the folder and the command is copied to the clipboard. Every plugin that uses a terminal shares this setting.",
+  "zh": "回车时新开一个窗口执行命令。其他 App 打开对应的目录，命令拷到剪贴板。用到终端的插件都用这一项。",
+  "refs": [
+   "TerminalLauncher.swift:391"
   ]
  },
  {
