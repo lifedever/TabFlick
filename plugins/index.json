@@ -35,6 +35,43 @@
    ]
   },
   {
+   "id": "claude-code",
+   "version": "1.0.2",
+   "name": "Claude Code",
+   "summary": {
+    "zh-Hans": "列出最近 30 天的 Claude Code 会话和所在目录，回车在设置里选的终端里继续这个会话。也可以放进菜单栏。",
+    "zh-Hant": "列出最近 30 天的 Claude Code 工作階段和所在資料夾，按 ↵ 在設定裡選的終端機中繼續這個工作階段。也可以放進選單列。",
+    "en": "Lists your Claude Code sessions from the last 30 days with their folders. ↵ resumes a session in the terminal chosen in Settings. Can also go in the menu bar.",
+    "ja": "過去 30 日間の Claude Code セッションとそのフォルダを一覧表示します。↵ で設定で選んだターミナルでセッションを再開します。メニューバーにも置けます。",
+    "ko": "최근 30일간의 Claude Code 세션과 해당 폴더를 나열합니다. ↵로 설정에서 고른 터미널에서 세션을 이어 갑니다. 메뉴 막대에도 둘 수 있습니다.",
+    "es": "Muestra tus sesiones de Claude Code de los últimos 30 días con sus carpetas. ↵ reanuda una sesión en el terminal elegido en Ajustes. También puede ir en la barra de menús.",
+    "fr": "Liste vos sessions Claude Code des 30 derniers jours avec leurs dossiers. ↵ reprend une session dans le terminal choisi dans les réglages. Peut aussi aller dans la barre des menus.",
+    "de": "Listet deine Claude-Code-Sitzungen der letzten 30 Tage mit ihren Ordnern auf. ↵ setzt eine Sitzung im in den Einstellungen gewählten Terminal fort. Kann auch in die Menüleiste."
+   },
+   "symbol": "terminal.fill",
+   "tint": "orange",
+   "icon": "icon.svg",
+   "hosts": [],
+   "minAppVersion": "0.30.0",
+   "files": [
+    {
+     "path": "icon.svg",
+     "size": 1654,
+     "sha256": "a4461b57f99fec1330a7239e0aa5d46dc1a3e503d9ea0eca1b2f776892f7cffa"
+    },
+    {
+     "path": "main.js",
+     "size": 19064,
+     "sha256": "0dda43954babe6c296012bd87fe62f87ccd37266ea1c7589a42882a7c3409d8e"
+    },
+    {
+     "path": "manifest.json",
+     "size": 3584,
+     "sha256": "1aa93cd2ecb7897152707c54f7ea3d281cf00ddc2d508499221b3d4c8e30438e"
+    }
+   ]
+  },
+  {
    "id": "cleanshot",
    "version": "1.0.0",
    "name": "CleanShot X",

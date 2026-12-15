@@ -1,0 +1,77 @@
+{
+  "id": "claude-code",
+  "version": "1.0.2",
+  "name": "Claude Code",
+  "summary": {
+    "zh-Hans": "列出最近 30 天的 Claude Code 会话和所在目录，回车在设置里选的终端里继续这个会话。也可以放进菜单栏。",
+    "zh-Hant": "列出最近 30 天的 Claude Code 工作階段和所在資料夾，按 ↵ 在設定裡選的終端機中繼續這個工作階段。也可以放進選單列。",
+    "en": "Lists your Claude Code sessions from the last 30 days with their folders. ↵ resumes a session in the terminal chosen in Settings. Can also go in the menu bar.",
+    "ja": "過去 30 日間の Claude Code セッションとそのフォルダを一覧表示します。↵ で設定で選んだターミナルでセッションを再開します。メニューバーにも置けます。",
+    "ko": "최근 30일간의 Claude Code 세션과 해당 폴더를 나열합니다. ↵로 설정에서 고른 터미널에서 세션을 이어 갑니다. 메뉴 막대에도 둘 수 있습니다.",
+    "es": "Muestra tus sesiones de Claude Code de los últimos 30 días con sus carpetas. ↵ reanuda una sesión en el terminal elegido en Ajustes. También puede ir en la barra de menús.",
+    "fr": "Liste vos sessions Claude Code des 30 derniers jours avec leurs dossiers. ↵ reprend une session dans le terminal choisi dans les réglages. Peut aussi aller dans la barre des menus.",
+    "de": "Listet deine Claude-Code-Sitzungen der letzten 30 Tage mit ihren Ordnern auf. ↵ setzt eine Sitzung im in den Einstellungen gewählten Terminal fort. Kann auch in die Menüleiste."
+  },
+  "symbol": "terminal.fill",
+  "tint": "orange",
+  "icon": "icon.svg",
+  "hosts": [],
+  "minAppVersion": "0.30.0",
+  "files": [
+    "~/.claude/projects"
+  ],
+  "terminal": {
+    "resume": {
+      "directory": "{dir}",
+      "command": ["claude", "--resume", "{id}"],
+      "params": {
+        "dir": "directory",
+        "id": "uuid"
+      }
+    }
+  },
+  "contributes": {
+    "menu": true,
+    "list": {
+      "title": {
+        "zh-Hans": "Claude Code 会话",
+        "zh-Hant": "Claude Code 工作階段",
+        "en": "Claude Code Sessions",
+        "ja": "Claude Code セッション",
+        "ko": "Claude Code 세션",
+        "es": "Sesiones de Claude Code",
+        "fr": "Sessions Claude Code",
+        "de": "Claude-Code-Sitzungen"
+      },
+      "keywords": [
+        "claude",
+        "cc",
+        "session",
+        "sessions",
+        "resume",
+        "会话",
+        "hh"
+      ],
+      "placeholder": {
+        "zh-Hans": "搜索会话、目录、分支",
+        "zh-Hant": "搜尋工作階段、資料夾、分支",
+        "en": "Search sessions, folders and branches",
+        "ja": "セッション、フォルダ、ブランチを検索",
+        "ko": "세션, 폴더, 브랜치 검색",
+        "es": "Buscar sesiones, carpetas y ramas",
+        "fr": "Rechercher des sessions, dossiers et branches",
+        "de": "Sitzungen, Ordner und Branches suchen"
+      },
+      "empty": {
+        "zh-Hans": "最近 30 天没有 Claude Code 会话",
+        "zh-Hant": "最近 30 天沒有 Claude Code 工作階段",
+        "en": "No Claude Code sessions in the last 30 days",
+        "ja": "過去 30 日間の Claude Code セッションはありません",
+        "ko": "최근 30일간 Claude Code 세션 없음",
+        "es": "No hay sesiones de Claude Code en los últimos 30 días",
+        "fr": "Aucune session Claude Code ces 30 derniers jours",
+        "de": "Keine Claude-Code-Sitzungen in den letzten 30 Tagen"
+      }
+    }
+  }
+}
