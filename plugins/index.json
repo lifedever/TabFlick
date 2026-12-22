@@ -105,6 +105,44 @@
    ]
   },
   {
+   "id": "codex",
+   "version": "1.0.0",
+   "name": "Codex",
+   "summary": {
+    "zh-Hans": "查看最近 30 天的 Codex 会话。回车在 ChatGPT 桌面客户端打开，⌘↩ 可选在终端里继续。菜单栏按项目分组。",
+    "zh-Hant": "查看最近 30 天的 Codex 工作階段。按 Return 在 ChatGPT 桌面版開啟，按 ⌘↩ 可選擇在終端機繼續。選單列依專案分組。",
+    "en": "Browse the last 30 days of Codex sessions. Return opens a session in ChatGPT for Mac. Use ⌘↩ to resume in a terminal. The menu bar groups sessions by project.",
+    "ja": "過去30日間のCodexセッションを表示します。ReturnでChatGPTデスクトップアプリで開き、⌘↩でターミナルから再開できます。メニューバーではプロジェクト別に表示します。",
+    "ko": "최근 30일간의 Codex 세션을 표시합니다. Return으로 ChatGPT 데스크톱 앱에서 열거나 ⌘↩로 터미널에서 이어 가세요. 메뉴 막대에서 프로젝트별로 볼 수 있습니다.",
+    "es": "Consulta las sesiones de Codex de los últimos 30 días. Retorno abre la sesión en ChatGPT para Mac. Con ⌘↩ puedes reanudarla en la terminal. La barra de menús las agrupa por proyecto.",
+    "fr": "Consultez les sessions Codex des 30 derniers jours. Retour ouvre la session dans ChatGPT pour Mac. ⌘↩ permet de la reprendre dans le terminal. La barre des menus les regroupe par projet.",
+    "de": "Codex-Sitzungen der letzten 30 Tage anzeigen. Mit der Eingabetaste in ChatGPT für Mac öffnen oder mit ⌘↩ im Terminal fortsetzen. In der Menüleiste nach Projekt gruppiert."
+   },
+   "symbol": "terminal.fill",
+   "tint": "blue",
+   "icon": "icon.svg",
+   "hosts": [],
+   "minAppVersion": "0.30.0",
+   "app": "com.openai.codex",
+   "files": [
+    {
+     "path": "icon.svg",
+     "size": 395,
+     "sha256": "638bfb9d2ed314c662ed345e58b79ae91b352963f9d08951fa940bb823465e9b"
+    },
+    {
+     "path": "main.js",
+     "size": 15164,
+     "sha256": "4e38a329183a27b782594d1b761b0229a2252e09df97c296d87fbadc64422e7a"
+    },
+    {
+     "path": "manifest.json",
+     "size": 3690,
+     "sha256": "cb29fb083870200a06f2d7b79392870b3a7ec6df7112559ecb078c88803bfdc7"
+    }
+   ]
+  },
+  {
    "id": "currency",
    "version": "1.0.2",
    "name": {

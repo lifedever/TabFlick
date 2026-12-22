@@ -1,0 +1,88 @@
+{
+  "id": "codex",
+  "version": "1.0.0",
+  "name": "Codex",
+  "summary": {
+    "zh-Hans": "查看最近 30 天的 Codex 会话。回车在 ChatGPT 桌面客户端打开，⌘↩ 可选在终端里继续。菜单栏按项目分组。",
+    "zh-Hant": "查看最近 30 天的 Codex 工作階段。按 Return 在 ChatGPT 桌面版開啟，按 ⌘↩ 可選擇在終端機繼續。選單列依專案分組。",
+    "en": "Browse the last 30 days of Codex sessions. Return opens a session in ChatGPT for Mac. Use ⌘↩ to resume in a terminal. The menu bar groups sessions by project.",
+    "ja": "過去30日間のCodexセッションを表示します。ReturnでChatGPTデスクトップアプリで開き、⌘↩でターミナルから再開できます。メニューバーではプロジェクト別に表示します。",
+    "ko": "최근 30일간의 Codex 세션을 표시합니다. Return으로 ChatGPT 데스크톱 앱에서 열거나 ⌘↩로 터미널에서 이어 가세요. 메뉴 막대에서 프로젝트별로 볼 수 있습니다.",
+    "es": "Consulta las sesiones de Codex de los últimos 30 días. Retorno abre la sesión en ChatGPT para Mac. Con ⌘↩ puedes reanudarla en la terminal. La barra de menús las agrupa por proyecto.",
+    "fr": "Consultez les sessions Codex des 30 derniers jours. Retour ouvre la session dans ChatGPT pour Mac. ⌘↩ permet de la reprendre dans le terminal. La barre des menus les regroupe par projet.",
+    "de": "Codex-Sitzungen der letzten 30 Tage anzeigen. Mit der Eingabetaste in ChatGPT für Mac öffnen oder mit ⌘↩ im Terminal fortsetzen. In der Menüleiste nach Projekt gruppiert."
+  },
+  "symbol": "terminal.fill",
+  "tint": "blue",
+  "icon": "icon.svg",
+  "hosts": [],
+  "minAppVersion": "0.30.0",
+  "files": [
+    "~/.codex/sessions",
+    "~/.codex/session_index.jsonl"
+  ],
+  "terminal": {
+    "resume": {
+      "directory": "{dir}",
+      "command": [
+        "codex",
+        "resume",
+        "{id}"
+      ],
+      "params": {
+        "dir": "directory",
+        "id": "uuid"
+      }
+    }
+  },
+  "contributes": {
+    "menu": true,
+    "list": {
+      "title": {
+        "zh-Hans": "Codex 会话",
+        "zh-Hant": "Codex 工作階段",
+        "en": "Codex Sessions",
+        "ja": "Codex セッション",
+        "ko": "Codex 세션",
+        "es": "Sesiones de Codex",
+        "fr": "Sessions Codex",
+        "de": "Claude-Code-Sitzungen"
+      },
+      "keywords": [
+        "codex",
+        "gpt",
+        "chatgpt",
+        "session",
+        "resume",
+        "会话",
+        "hh"
+      ],
+      "placeholder": {
+        "zh-Hans": "搜索会话、目录、分支",
+        "zh-Hant": "搜尋工作階段、資料夾、分支",
+        "en": "Search sessions, folders and branches",
+        "ja": "セッション、フォルダ、ブランチを検索",
+        "ko": "세션, 폴더, 브랜치 검색",
+        "es": "Buscar sesiones, carpetas y ramas",
+        "fr": "Rechercher des sessions, dossiers et branches",
+        "de": "Sitzungen, Ordner und Branches suchen"
+      },
+      "empty": {
+        "zh-Hans": "最近 30 天没有 Codex 会话",
+        "zh-Hant": "最近 30 天沒有 Codex 工作階段",
+        "en": "No Codex sessions in the last 30 days",
+        "ja": "過去 30 日間の Codex セッションはありません",
+        "ko": "최근 30일간 Codex 세션 없음",
+        "es": "No hay sesiones de Codex en los últimos 30 días",
+        "fr": "Aucune session Codex ces 30 derniers jours",
+        "de": "Keine Claude-Code-Sitzungen in den letzten 30 Tagen"
+      }
+    }
+  },
+  "app": {
+    "bundleId": "com.openai.codex",
+    "schemes": [
+      "codex"
+    ]
+  }
+}

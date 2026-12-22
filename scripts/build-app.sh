@@ -1,8 +1,8 @@
 #!/bin/bash
 # 构建 TabFlick.app 并打成 DMG（arm64 / x86_64 各一个包，与 PasteMemo 同款双包模式）。
 #
-#   ./scripts/build-app.sh            # 版本号取自最近的 git tag
-#   ./scripts/build-app.sh 0.2.0      # 显式指定
+#   ./scripts/build-app.sh            # 正式版，双架构签名和公证，版本号取自最近的 git tag
+#   ./scripts/build-app.sh 0.2.0 --install  # 本机架构签名安装，不提交公证
 #
 # 产物：build/<arch>/TabFlick.app 和 build/TabFlick-<版本>-<arch>.dmg
 set -euo pipefail
@@ -13,29 +13,54 @@ ROOT="$PWD"
 VERSION="${1:-$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || echo 0.1.0)}"
 BUILD_NUMBER="$(git rev-list --count HEAD 2>/dev/null || echo 1)"
 
-BUILD_DIR="$ROOT/build"
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "版本号应为 x.y.z"; exit 1; }
+DEBUG=no
+[[ "${2:-}" != --debug ]] || DEBUG=yes
+MODE=release
 ARCHS=(arm64 x86_64)
-
-# 开头就把所有中间产物清干净。脚本随时可能被 Ctrl+C 打断，只靠结尾清理
-# 会留下暂存目录；下次 `cp -R src dst` 遇到已存在的 dst 语义是「拷进去」
-# 而不是「替换」，结果是新 app 被嵌套进旧 app 里发出去。
-rm -rf "$BUILD_DIR"
-mkdir -p "$BUILD_DIR"
-
-# 优先用本机的开发证书。
-#
-# ad-hoc 签名（--sign -）的 TCC 记录绑定 cdhash，而 cdhash 随代码变化 ——
-# 每次重新构建，macOS 都会把 app 当成新应用，已授予的「辅助功能」权限随即
-# 失效。改用一张固定证书后，TCC 绑定的是「证书 + bundle id」，授权一次就够。
-# 证书由 scripts/setup-dev-cert.sh 生成，仅本机有效，不能用于分发。
-DEV_CERT="TabFlick Dev"
-if security find-identity -p codesigning 2>/dev/null | grep -q "$DEV_CERT"; then
-    SIGN_ID="$DEV_CERT"
-    echo "▸ 将使用开发证书签名（${DEV_CERT}）"
-else
-    SIGN_ID="-"
-    echo "▸ 将使用 ad-hoc 签名（未找到开发证书，跑 scripts/setup-dev-cert.sh 可让授权稳定）"
+if [[ "${2:-}" = --install || "${2:-}" = --debug ]]; then
+    MODE=local
+    ARCHS=("$(uname -m)")
+elif [[ $# -gt 1 ]]; then
+    echo "用法：$0 <版本号> [--install]"; exit 1
 fi
+source scripts/sign-app.sh
+PROFILE="${TABFLICK_NOTARY_PROFILE:-AppStoreConnect}"
+if [[ "$MODE" = release ]]; then
+    xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null
+fi
+
+# 每次从空目录编译；通过校验后才移到 build，保留其他版本和发布说明。
+OUT="$ROOT/build"
+mkdir -p "$OUT"
+BUILD_DIR="$(mktemp -d "$OUT/.stage.XXXXXX")"
+trap 'rm -rf "$BUILD_DIR"' EXIT
+
+notarize() {
+    local upload="$1" target="$2" result="$1.plist" status id
+    echo "▸ 提交公证 $target"
+    xcrun notarytool submit "$upload" --keychain-profile "$PROFILE" --wait --output-format plist > "$result" || {
+        cat "$result" >&2
+        return 1
+    }
+    id="$(plutil -extract id raw "$result")"
+    status="$(plutil -extract status raw "$result")"
+    echo "$id $status"
+    if [[ "$status" != Accepted ]]; then
+        xcrun notarytool log "$id" --keychain-profile "$PROFILE" >&2
+        return 1
+    fi
+    xcrun stapler staple -q "$target"
+    xcrun stapler validate -q "$target"
+    local assessment
+    if [[ "$target" = *.app ]]; then
+        assessment="$(spctl -a -vv -t exec "$target" 2>&1)" || { echo "$assessment"; return 1; }
+    else
+        assessment="$(spctl -a -vv -t open --context context:primary-signature "$target" 2>&1)" || { echo "$assessment"; return 1; }
+    fi
+    echo "$assessment"
+    grep -Fq 'source=Notarized Developer ID' <<< "$assessment"
+}
 
 [ -f assets/TabFlick.icns ] || ./scripts/make-icon.sh
 
@@ -53,19 +78,20 @@ build_one() {
     local app="$BUILD_DIR/$arch/TabFlick.app"
     local dmg="$BUILD_DIR/TabFlick-$VERSION-$arch.dmg"
     local stage="$BUILD_DIR/dmg-$arch"
+    local flags=(--scratch-path "$BUILD_DIR/spm-$arch" -c release --arch "$arch")
+    if [[ "$DEBUG" = yes ]]; then flags=(-c debug); fi
 
     echo "▸ [$arch] 编译…"
-    (cd helper && swift build -c release --arch "$arch" "${SWIFT_SDK_FLAGS[@]}")
+    (cd helper && swift build "${flags[@]}" "${SWIFT_SDK_FLAGS[@]}")
     # 产物路径**必须问 SwiftPM 要，不能写死**（2026-09-15 踩）：Xcode 27 起
     # `--arch` 的产物落到 .build/out/Products/Release，老的
     # .build/<triple>/release 不再更新但**目录还留在原地** —— 写死那条路径会
     # 拷到上一次构建的陈旧产物，表现成「版本号是新的、代码是旧的」，编译、
     # 签名、打包全程不报错（同 PasteMemo beta.6 那类事故）。
     #
-    # 两个架构返回的是同一个路径，所以必须编完一个立刻拷走（下面就是这个顺序），
-    # 不能先把两个架构都编完再拷。
+    # 两个架构各用一个新的 scratch 目录，避免旧产物被增量构建复用。
     local bin_dir
-    bin_dir="$(cd helper && swift build -c release --arch "$arch" "${SWIFT_SDK_FLAGS[@]}" --show-bin-path)"
+    bin_dir="$(cd helper && swift build "${flags[@]}" "${SWIFT_SDK_FLAGS[@]}" --show-bin-path)"
     [ -f "$bin_dir/tabflick" ] || { echo "✗ [$arch] 找不到产物：$bin_dir/tabflick"; exit 1; }
 
     # 防线：产物记录的 SDK 版本必须是本机 SDK，不能退化成部署目标（14.0）。
@@ -81,8 +107,8 @@ build_one() {
     # 这类问题唯一的症状就是「改了没生效」，不拦住就得等上线后才发现。
     local stale_src
     stale_src=$(find helper/Sources -name '*.swift' -newer "$bin_dir/tabflick" -print -quit)
-    if [ -n "$stale_src" ]; then
-        echo "✗ [$arch] 源码比产物新（$stale_src），构建没生效"
+    if [[ "$DEBUG" = no && -n "$stale_src" ]]; then
+        echo "✗ [$arch] 源码比产物新（${stale_src}），构建没生效"
         exit 1
     fi
 
@@ -109,8 +135,11 @@ build_one() {
     done
     shopt -u nullglob
 
-    codesign --force --deep --sign "$SIGN_ID" "$app"
-    codesign --verify --strict "$app" && echo "  [$arch] 签名校验通过"
+    sign_app "$app" "$MODE"
+    if [[ "$MODE" = local ]]; then return 0; fi
+    local zip="$BUILD_DIR/TabFlick-$arch.zip"
+    ditto -c -k --keepParent "$app" "$zip"
+    notarize "$zip" "$app"
 
     echo "▸ [$arch] 打包 DMG…"
     mkdir -p "$stage"
@@ -120,11 +149,54 @@ build_one() {
     hdiutil create -volname "TabFlick $VERSION" \
         -srcfolder "$stage" -ov -format UDZO -quiet "$dmg"
     rm -rf "$stage"
+    codesign --force --timestamp --sign "$SIGN_ID" "$dmg"
+    notarize "$dmg" "$dmg"
 }
 
 for arch in "${ARCHS[@]}"; do
     build_one "$arch"
 done
+
+if [[ "$MODE" = local ]]; then
+    NATIVE_ARCH="$(uname -m)"
+    APP="$BUILD_DIR/$NATIVE_ARCH/TabFlick.app"
+    if [[ "$DEBUG" = yes ]]; then
+        shift 2
+        exec_path="$OUT/debug/TabFlick.app"
+        mkdir -p "$OUT/debug"
+        rm -rf "$exec_path"
+        mv "$APP" "$exec_path"
+        open -n -W "$exec_path" --args "$@"
+        exit 0
+    fi
+    # ${} 必须写全：$VAR 后紧跟全角括号时 bash 会把多字节字符并进变量名，
+    # set -u 下直接 unbound variable 中止（Coloplast 发布脚本踩过同款）
+    echo "▸ 安装到 /Applications（${NATIVE_ARCH}）…"
+    # 先请正在运行的实例退出，否则替换的是一个正被使用的 bundle
+    if pgrep -fx "/Applications/TabFlick.app/Contents/MacOS/TabFlick" >/dev/null; then
+        osascript -e 'tell application "TabFlick" to quit' 2>/dev/null || true
+        for _ in $(seq 1 20); do
+            pgrep -fx "/Applications/TabFlick.app/Contents/MacOS/TabFlick" >/dev/null || break
+            sleep 0.25
+        done
+        if pgrep -fx "/Applications/TabFlick.app/Contents/MacOS/TabFlick" >/dev/null; then
+            echo "TabFlick 仍在运行，未覆盖"; exit 1
+        fi
+    fi
+    replacement="$(mktemp -d /Applications/.TabFlick.XXXXXX)"
+    ditto "$APP" "$replacement/TabFlick.app"
+    codesign --verify --strict "$replacement/TabFlick.app"
+    if [[ -e /Applications/TabFlick.app ]]; then
+        mv /Applications/TabFlick.app "$replacement/old.app"
+    fi
+    if ! mv "$replacement/TabFlick.app" /Applications/TabFlick.app; then
+        if [[ -e "$replacement/old.app" ]]; then mv "$replacement/old.app" /Applications/TabFlick.app; fi
+        exit 1
+    fi
+    rm -rf "$replacement"
+    open /Applications/TabFlick.app
+    exit 0
+fi
 
 # 扩展 zip。官网「扩展下载」固定指向
 #   releases/latest/download/TabFlick-Extension.zip
@@ -148,43 +220,11 @@ if unzip -l "$BUILD_DIR/TabFlick-Extension.zip" | grep -qE "/(tests|checks|node_
     echo "❌ 扩展 zip 混入了开发文件"; exit 1
 fi
 
-# --install：把本机架构的包直接替换 /Applications 里的版本，省掉手动拖拽
-if [[ " $* " == *" --install "* ]]; then
-    NATIVE_ARCH="$(uname -m)"
-    APP="$BUILD_DIR/$NATIVE_ARCH/TabFlick.app"
-    # ${} 必须写全：$VAR 后紧跟全角括号时 bash 会把多字节字符并进变量名，
-    # set -u 下直接 unbound variable 中止（Coloplast 发布脚本踩过同款）
-    echo "▸ 安装到 /Applications（${NATIVE_ARCH}）…"
-    # 先请正在运行的实例退出，否则替换的是一个正被使用的 bundle
-    if pgrep -f "/Applications/TabFlick.app/Contents/MacOS/TabFlick" >/dev/null; then
-        osascript -e 'tell application "TabFlick" to quit' 2>/dev/null || true
-        for _ in $(seq 1 20); do
-            pgrep -f "/Applications/TabFlick.app/Contents/MacOS/TabFlick" >/dev/null || break
-            sleep 0.25
-        done
-        pkill -f "/Applications/TabFlick.app/Contents/MacOS/TabFlick" 2>/dev/null || true
-        sleep 0.5
-    fi
-    # rm 在前：cp -R 到已存在的目录是「拷进去」而不是「替换」，
-    # 会把新 app 嵌套进旧 app 内部（PasteMemo beta.6 就是这么发出去的）
-    rm -rf /Applications/TabFlick.app
-    cp -R "$APP" /Applications/TabFlick.app
-    # 下载来的包才有 quarantine，本地构建没有；这里防的是从 DMG 拷过来的情况
-    xattr -dr com.apple.quarantine /Applications/TabFlick.app 2>/dev/null || true
-    echo "  已安装：/Applications/TabFlick.app"
-    open -a /Applications/TabFlick.app
-    echo "  已启动"
-fi
-
-echo
-echo "✅ 完成"
 for arch in "${ARCHS[@]}"; do
-    dmg="$BUILD_DIR/TabFlick-$VERSION-$arch.dmg"
-    echo "   $arch : $dmg ($(du -h "$dmg" | cut -f1))"
+    mkdir -p "$OUT/$arch"
+    rm -rf "$OUT/$arch/TabFlick.app"
+    mv "$BUILD_DIR/$arch/TabFlick.app" "$OUT/$arch/"
+    mv -f "$BUILD_DIR/TabFlick-$VERSION-$arch.dmg" "$OUT/"
 done
-echo
-echo "验包："
-for arch in "${ARCHS[@]}"; do
-    echo "   lipo -archs '$BUILD_DIR/$arch/TabFlick.app/Contents/MacOS/TabFlick'   # 应只有 $arch"
-done
-echo "   defaults read '$BUILD_DIR/arm64/TabFlick.app/Contents/Info.plist' CFBundleShortVersionString"
+mv -f "$BUILD_DIR/TabFlick-Extension.zip" "$OUT/"
+echo "已公证：$OUT/TabFlick-$VERSION-{arm64,x86_64}.dmg"

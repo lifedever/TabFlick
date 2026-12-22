@@ -277,8 +277,8 @@ final class UpdateChecker: ObservableObject {
         }
 
         // 只替换内容、不动 .app 目录本身：bundle 的路径与身份保持不变，
-        // 辅助功能授权（证书 + bundle ID）跟着保住。_CodeSignature 必须和
-        // 它封印的内容一起换，否则签名校验从此失败。
+        // 签名、资源和 Apple 装订在 Contents/CodeResources 的票据必须来自同一版。
+        // 首次切到 Developer ID 后系统可能需要重新授权。
         let script = """
         #!/bin/bash
         sleep 2
@@ -290,11 +290,15 @@ final class UpdateChecker: ObservableObject {
         if [ -d "\(sourceApp)/Contents/_CodeSignature" ]; then
             cp -R "\(sourceApp)/Contents/_CodeSignature" "\(destApp)/Contents/_CodeSignature"
         fi
+        if [ -f "\(sourceApp)/Contents/CodeResources" ]; then
+            cp "\(sourceApp)/Contents/CodeResources" "\(destApp)/Contents/CodeResources"
+        else
+            rm -f "\(destApp)/Contents/CodeResources"
+        fi
         for b in "\(sourceApp)"/*.bundle; do
             [ -d "$b" ] && cp -R "$b" "\(destApp)/"
         done
         hdiutil detach "\(mountPoint)" -quiet 2>/dev/null
-        xattr -dr com.apple.quarantine "\(destApp)" 2>/dev/null
         open "\(destApp)"
         rm -f "$0"
         """

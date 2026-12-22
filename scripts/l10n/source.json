@@ -1115,8 +1115,8 @@
   "refs": [
    "ReleaseNotes.swift:173",
    "SettingsWindow.swift:148",
-   "UpdateChecker.swift:370",
-   "UpdateChecker.swift:379",
+   "UpdateChecker.swift:374",
+   "UpdateChecker.swift:383",
    "main.swift:311",
    "main.swift:530",
    "main.swift:555"
@@ -3387,42 +3387,42 @@
   "key": "You're up to date",
   "zh": "已是最新版本",
   "refs": [
-   "UpdateChecker.swift:368"
+   "UpdateChecker.swift:372"
   ]
  },
  {
   "key": "TabFlick {0} is the latest version.",
   "zh": "当前版本 {0}。",
   "refs": [
-   "UpdateChecker.swift:369"
+   "UpdateChecker.swift:373"
   ]
  },
  {
   "key": "Could not check for updates",
   "zh": "检查更新失败",
   "refs": [
-   "UpdateChecker.swift:377"
+   "UpdateChecker.swift:381"
   ]
  },
  {
   "key": "Automatic update failed",
   "zh": "自动更新失败",
   "refs": [
-   "UpdateChecker.swift:386"
+   "UpdateChecker.swift:390"
   ]
  },
  {
   "key": "\n\nYou can download it manually from the releases page.",
   "zh": "\n\n可以去发布页手动下载。",
   "refs": [
-   "UpdateChecker.swift:387"
+   "UpdateChecker.swift:391"
   ]
  },
  {
   "key": "Open Download Page",
   "zh": "前往下载",
   "refs": [
-   "UpdateChecker.swift:391",
+   "UpdateChecker.swift:395",
    "UpdateDialog.swift:213"
   ]
  },
@@ -3430,7 +3430,7 @@
   "key": "Later",
   "zh": "稍后",
   "refs": [
-   "UpdateChecker.swift:392",
+   "UpdateChecker.swift:396",
    "UpdateDialog.swift:205",
    "main.swift:297",
    "main.swift:455"
