@@ -25,7 +25,7 @@
   "zh": "打开方式…",
   "refs": [
    "AppCommands.swift:155",
-   "SettingsWindow.swift:919",
+   "SettingsWindow.swift:929",
    "TabSearchPanel.swift:455"
   ]
  },
@@ -426,7 +426,7 @@
   "zh": "取消",
   "refs": [
    "BuiltinPlugins.swift:206",
-   "SettingsWindow.swift:1219",
+   "SettingsWindow.swift:1229",
    "SystemControl.swift:429",
    "UpdateDialog.swift:197"
   ]
@@ -565,7 +565,7 @@
   "zh": "已拷贝路径",
   "refs": [
    "ExtensionInstallGuide.swift:81",
-   "MRUController.swift:1756",
+   "MRUController.swift:1779",
    "StatusItemController.swift:759"
   ]
  },
@@ -633,9 +633,9 @@
   "zh": "打开失败",
   "refs": [
    "FavoriteFolders.swift:407",
-   "MRUController.swift:1130",
-   "MRUController.swift:1715",
-   "MRUController.swift:1731"
+   "MRUController.swift:1153",
+   "MRUController.swift:1738",
+   "MRUController.swift:1754"
   ]
  },
  {
@@ -729,128 +729,128 @@
   "key": "Search failed",
   "zh": "搜索失败",
   "refs": [
-   "MRUController.swift:1139"
+   "MRUController.swift:1162"
   ]
  },
  {
   "key": "The extension in {0} didn't connect.",
   "zh": "{0} 里的扩展没连上。",
   "refs": [
-   "MRUController.swift:1140"
+   "MRUController.swift:1163"
   ]
  },
  {
   "key": "Couldn't open {0}",
   "zh": "打不开 {0}",
   "refs": [
-   "MRUController.swift:1647"
+   "MRUController.swift:1670"
   ]
  },
  {
   "key": "Couldn't open “{0}”",
   "zh": "打不开「{0}」",
   "refs": [
-   "MRUController.swift:1660"
+   "MRUController.swift:1683"
   ]
  },
  {
   "key": "Couldn't read the Finder selection",
   "zh": "读不到访达里选中的项目",
   "refs": [
-   "MRUController.swift:1695",
-   "MRUController.swift:1700"
+   "MRUController.swift:1718",
+   "MRUController.swift:1723"
   ]
  },
  {
   "key": "Allow TabFlick to control Finder in System Settings → Privacy & Security → Automation.",
   "zh": "系统设置 → 隐私与安全性 → 自动化里允许 TabFlick 控制「访达」。",
   "refs": [
-   "MRUController.swift:1696",
-   "MRUController.swift:1877"
+   "MRUController.swift:1719",
+   "MRUController.swift:1900"
   ]
  },
  {
   "key": "URL copied",
   "zh": "已拷贝网址",
   "refs": [
-   "MRUController.swift:1749"
+   "MRUController.swift:1772"
   ]
  },
  {
   "key": "Title copied",
   "zh": "已拷贝标题",
   "refs": [
-   "MRUController.swift:1750"
+   "MRUController.swift:1773"
   ]
  },
  {
   "key": "Markdown link copied",
   "zh": "已拷贝 Markdown 链接",
   "refs": [
-   "MRUController.swift:1751"
+   "MRUController.swift:1774"
   ]
  },
  {
   "key": "PID copied",
   "zh": "已拷贝 PID",
   "refs": [
-   "MRUController.swift:1752"
+   "MRUController.swift:1775"
   ]
  },
  {
   "key": "Command line copied",
   "zh": "已拷贝命令行",
   "refs": [
-   "MRUController.swift:1753"
+   "MRUController.swift:1776"
   ]
  },
  {
   "key": "Result copied",
   "zh": "已拷贝结果",
   "refs": [
-   "MRUController.swift:1754"
+   "MRUController.swift:1777"
   ]
  },
  {
   "key": "Calculation copied",
   "zh": "已拷贝算式和结果",
   "refs": [
-   "MRUController.swift:1755"
+   "MRUController.swift:1778"
   ]
  },
  {
   "key": "Reloaded",
   "zh": "已重新加载",
   "refs": [
-   "MRUController.swift:1763"
+   "MRUController.swift:1786"
   ]
  },
  {
   "key": "File copied",
   "zh": "已拷贝文件",
   "refs": [
-   "MRUController.swift:1830"
+   "MRUController.swift:1853"
   ]
  },
  {
   "key": "Couldn't open Get Info",
   "zh": "打不开简介",
   "refs": [
-   "MRUController.swift:1876"
+   "MRUController.swift:1899"
   ]
  },
  {
   "key": "The extension is too old for this",
   "zh": "扩展版本太旧，做不了这个操作",
   "refs": [
-   "MRUController.swift:1906"
+   "MRUController.swift:1929"
   ]
  },
  {
   "key": "Download the latest extension zip, replace the folder, then reload it in chrome://extensions.",
   "zh": "下载最新的扩展包替换原文件夹，再到 chrome://extensions 重新加载。",
   "refs": [
-   "MRUController.swift:1907",
+   "MRUController.swift:1930",
    "TabSearchPanel.swift:3044"
   ]
  },
@@ -858,35 +858,35 @@
   "key": "Window reopened",
   "zh": "已恢复窗口",
   "refs": [
-   "MRUController.swift:2143"
+   "MRUController.swift:2166"
   ]
  },
  {
   "key": "Tab reopened",
   "zh": "已恢复标签",
   "refs": [
-   "MRUController.swift:2143"
+   "MRUController.swift:2166"
   ]
  },
  {
   "key": "Nothing to reopen",
   "zh": "没有可恢复的标签",
   "refs": [
-   "MRUController.swift:2147"
+   "MRUController.swift:2170"
   ]
  },
  {
   "key": "Profile {0}",
   "zh": "个人资料 {0}",
   "refs": [
-   "MRUController.swift:2400"
+   "MRUController.swift:2423"
   ]
  },
  {
   "key": "Returned to the pinned URL",
   "zh": "已回到置顶地址",
   "refs": [
-   "MRUController.swift:2751"
+   "MRUController.swift:2774"
   ]
  },
  {
@@ -1148,7 +1148,7 @@
   "zh": "打开方式",
   "refs": [
    "SettingsShell.swift:49",
-   "SettingsWindow.swift:756",
+   "SettingsWindow.swift:766",
    "StatusItemController.swift:687"
   ]
  },
@@ -1256,7 +1256,7 @@
   "zh": "添加 App…",
   "refs": [
    "SettingsWindow.swift:107",
-   "SettingsWindow.swift:745"
+   "SettingsWindow.swift:755"
   ]
  },
  {
@@ -1314,7 +1314,7 @@
   "refs": [
    "SettingsWindow.swift:205",
    "SettingsWindow.swift:254",
-   "SettingsWindow.swift:492"
+   "SettingsWindow.swift:502"
   ]
  },
  {
@@ -1515,118 +1515,132 @@
   ]
  },
  {
+  "key": "Double-click to close tabs",
+  "zh": "双击关闭标签",
+  "refs": [
+   "SettingsWindow.swift:454"
+  ]
+ },
+ {
+  "key": "Double-click a tab in the browser’s tab bar to close it. Pinned tabs stay open.",
+  "zh": "双击浏览器标签栏里的标签就会关闭，置顶标签除外。",
+  "refs": [
+   "SettingsWindow.swift:458"
+  ]
+ },
+ {
   "key": "⌘Z reopens the tab you just closed",
   "zh": "⌘Z 恢复刚关闭的标签",
   "refs": [
-   "SettingsWindow.swift:454"
+   "SettingsWindow.swift:464"
   ]
  },
  {
   "key": "Outside text fields, ⌘Z brings back the last closed tab or window; keep pressing to go further back. Tabs closed by auto-clean are skipped. Doesn't work on the New Tab page or chrome:// pages.",
   "zh": "不在输入框里时，⌘Z 恢复最近关掉的标签或窗口，连按继续往前。自动清理关掉的不算。新标签页和 chrome:// 页面上不起作用。",
   "refs": [
-   "SettingsWindow.swift:458"
+   "SettingsWindow.swift:468"
   ]
  },
  {
   "key": "Closing tabs",
   "zh": "关闭标签",
   "refs": [
-   "SettingsWindow.swift:465"
+   "SettingsWindow.swift:475"
   ]
  },
  {
   "key": "Auto-clean unused tabs",
   "zh": "自动清理未使用的标签",
   "refs": [
-   "SettingsWindow.swift:469"
+   "SettingsWindow.swift:479"
   ]
  },
  {
   "key": "Closes tabs you haven't used in that long. Pinned, audible, grouped, and current tabs stay.",
   "zh": "超时没用过的标签会被关掉。置顶、正在放声音、在标签组里、以及各窗口当前那个都不动。",
   "refs": [
-   "SettingsWindow.swift:476"
+   "SettingsWindow.swift:486"
   ]
  },
  {
   "key": "Tab lifetime",
   "zh": "标签存活时间",
   "refs": [
-   "SettingsWindow.swift:483"
+   "SettingsWindow.swift:493"
   ]
  },
  {
   "key": "Pin / unpin current tab",
   "zh": "置顶 / 取消置顶当前标签",
   "refs": [
-   "SettingsWindow.swift:487"
+   "SettingsWindow.swift:497"
   ]
  },
  {
   "key": "Remove and unpin",
   "zh": "移除并取消置顶",
   "refs": [
-   "SettingsWindow.swift:532"
+   "SettingsWindow.swift:542"
   ]
  },
  {
   "key": "Show in Menu Bar",
   "zh": "在菜单栏显示",
   "refs": [
-   "SettingsWindow.swift:600",
-   "SettingsWindow.swift:1397"
+   "SettingsWindow.swift:610",
+   "SettingsWindow.swift:1407"
   ]
  },
  {
   "key": "Shown in the menu",
   "zh": "状态栏平铺数量",
   "refs": [
-   "SettingsWindow.swift:607"
+   "SettingsWindow.swift:617"
   ]
  },
  {
   "key": "{0}",
   "zh": "{0} 个",
   "refs": [
-   "SettingsWindow.swift:611",
-   "SettingsWindow.swift:1615"
+   "SettingsWindow.swift:621",
+   "SettingsWindow.swift:1625"
   ]
  },
  {
   "key": "The menu lists the {0} most recently opened; the rest live under More.",
   "zh": "状态栏菜单按最近打开排序，平铺前 {0} 个，其余收在「更多」里。",
   "refs": [
-   "SettingsWindow.swift:617"
+   "SettingsWindow.swift:627"
   ]
  },
  {
   "key": "The menu bar menu leaves out favorite folders and “Add Folder…”. They're still in the search panel.",
   "zh": "状态栏菜单里不显示收藏的文件夹，也没有「添加文件夹…」。搜索面板里照样能搜到。",
   "refs": [
-   "SettingsWindow.swift:619"
+   "SettingsWindow.swift:629"
   ]
  },
  {
   "key": "Menu Bar",
   "zh": "菜单栏",
   "refs": [
-   "SettingsWindow.swift:624",
-   "SettingsWindow.swift:1411"
+   "SettingsWindow.swift:634",
+   "SettingsWindow.swift:1421"
   ]
  },
  {
   "key": "Nothing yet. Use “Add Folder…” in the menu bar, or open a folder in Finder and use “Add Current Finder Folder”.",
   "zh": "还没有收藏。从状态栏菜单点「添加文件夹…」，或在 Finder 打开目录后点「收藏当前 Finder 目录」。",
   "refs": [
-   "SettingsWindow.swift:629"
+   "SettingsWindow.swift:639"
   ]
  },
  {
   "key": "Favorite Folders",
   "zh": "收藏的文件夹",
   "refs": [
-   "SettingsWindow.swift:660",
+   "SettingsWindow.swift:670",
    "StatusItemController.swift:622"
   ]
  },
@@ -1634,144 +1648,144 @@
   "key": "Favorite Folders · {0}",
   "zh": "收藏的文件夹 · {0} 个",
   "refs": [
-   "SettingsWindow.swift:661"
+   "SettingsWindow.swift:671"
   ]
  },
  {
   "key": "Remove",
   "zh": "取消收藏",
   "refs": [
-   "SettingsWindow.swift:693",
-   "SettingsWindow.swift:1130",
-   "SettingsWindow.swift:1217"
+   "SettingsWindow.swift:703",
+   "SettingsWindow.swift:1140",
+   "SettingsWindow.swift:1227"
   ]
  },
  {
   "key": "Removing an app takes it out of the Open With menu; use “Add App…” to bring any back — or to add editors and terminals the system misses.",
   "zh": "移除即从「打开方式」菜单消失，随时用「添加 App…」加回；系统没枚举到的终端 / 编辑器也从这里补。",
   "refs": [
-   "SettingsWindow.swift:749"
+   "SettingsWindow.swift:759"
   ]
  },
  {
   "key": "Remove from Open With",
   "zh": "从打开方式中移除",
   "refs": [
-   "SettingsWindow.swift:781"
+   "SettingsWindow.swift:791"
   ]
  },
  {
   "key": "Enable the search panel",
   "zh": "启用搜索面板",
   "refs": [
-   "SettingsWindow.swift:811"
+   "SettingsWindow.swift:821"
   ]
  },
  {
   "key": "Type a title, URL or pinyin to find tabs, bookmarks, history, folders and apps. Tab changes scope, ⌘↩ shows actions for the selected item, and ⌘1–{0} picks a row.",
   "zh": "输标题、网址或拼音，找浏览器标签、书签、历史记录、文件夹和应用。Tab 换范围，⌘↩ 展开对这一项的操作，按住 ⌘ 时用 1–{0} 直接选。",
   "refs": [
-   "SettingsWindow.swift:815"
+   "SettingsWindow.swift:825"
   ]
  },
  {
   "key": "Search panel",
   "zh": "搜索面板",
   "refs": [
-   "SettingsWindow.swift:822"
+   "SettingsWindow.swift:832"
   ]
  },
  {
   "key": "In a browser",
   "zh": "浏览器里",
   "refs": [
-   "SettingsWindow.swift:826",
-   "SettingsWindow.swift:836"
+   "SettingsWindow.swift:836",
+   "SettingsWindow.swift:846"
   ]
  },
  {
   "key": "In any other app (all browsers)",
   "zh": "别的 App 里（搜所有浏览器）",
   "refs": [
-   "SettingsWindow.swift:828"
+   "SettingsWindow.swift:838"
   ]
  },
  {
   "key": "In any other app",
   "zh": "别的 App 里",
   "refs": [
-   "SettingsWindow.swift:839"
+   "SettingsWindow.swift:849"
   ]
  },
  {
   "key": "“All” shows when empty",
   "zh": "「全部」没输入时显示",
   "refs": [
-   "SettingsWindow.swift:843"
+   "SettingsWindow.swift:853"
   ]
  },
  {
   "key": "Checked ones are in the cycle. The panel opens on the first; Tab moves down, ⇧Tab back up. Folders are your menu bar favorites — Enter opens with the last-used app, ⌘↩ picks another. Apps is off by default; Raycast users won't need it. Opened with the “In any other app” key, Apps comes before Browser tabs.",
   "zh": "勾上的进循环。面板打开时是第一个，按 Tab 依次往下切，⇧Tab 往回。「文件夹」是状态栏收藏的那些，回车用上次的方式打开，⌘↩ 换一个；「应用」默认关，装了 Raycast 的用不上。用「别的 App 里」那个键打开时，「应用」排在「浏览器标签」前面。",
   "refs": [
-   "SettingsWindow.swift:871"
+   "SettingsWindow.swift:881"
   ]
  },
  {
   "key": "Tab order",
   "zh": "Tab 顺序",
   "refs": [
-   "SettingsWindow.swift:876"
+   "SettingsWindow.swift:886"
   ]
  },
  {
   "key": "Add site…",
   "zh": "添加站点…",
   "refs": [
-   "SettingsWindow.swift:884"
+   "SettingsWindow.swift:894"
   ]
  },
  {
   "key": "The “Search X” rows shown under Search mode after the search engine. %s in the URL is replaced with the query.",
   "zh": "「搜索」模式里列在搜索引擎后面的「在 X 搜索」。网址里的 %s 换成关键词。",
   "refs": [
-   "SettingsWindow.swift:887"
+   "SettingsWindow.swift:897"
   ]
  },
  {
   "key": "Site search",
   "zh": "站内搜索",
   "refs": [
-   "SettingsWindow.swift:892"
+   "SettingsWindow.swift:902"
   ]
  },
  {
   "key": "Search the same thing again and what you picked last time comes first; Suggestions on the home list are what you pick often; Recent is ordered by the apps you switch to. All stored only on this Mac and cleared together.",
   "zh": "同样的输入再搜时，上次选的那条排在前面；首页的「推荐」是你常选的；「最近使用」按你切换 App 的记录排。都只存在这台 Mac 上，清除时一起清掉。",
   "refs": [
-   "SettingsWindow.swift:898"
+   "SettingsWindow.swift:908"
   ]
  },
  {
   "key": "Clear",
   "zh": "清除",
   "refs": [
-   "SettingsWindow.swift:903",
-   "SettingsWindow.swift:998"
+   "SettingsWindow.swift:913",
+   "SettingsWindow.swift:1008"
   ]
  },
  {
   "key": "Search memory",
   "zh": "搜索记忆",
   "refs": [
-   "SettingsWindow.swift:912"
+   "SettingsWindow.swift:922"
   ]
  },
  {
   "key": "Actions",
   "zh": "操作",
   "refs": [
-   "SettingsWindow.swift:923",
+   "SettingsWindow.swift:933",
    "TabSearchPanel.swift:32",
    "TabSearchPanel.swift:3129"
   ]
@@ -1780,74 +1794,74 @@
   "key": "Name",
   "zh": "名字",
   "refs": [
-   "SettingsWindow.swift:935"
+   "SettingsWindow.swift:945"
   ]
  },
  {
   "key": "Delete",
   "zh": "删除",
   "refs": [
-   "SettingsWindow.swift:946"
+   "SettingsWindow.swift:956"
   ]
  },
  {
   "key": "Press shortcut…",
   "zh": "按下快捷键…",
   "refs": [
-   "SettingsWindow.swift:976"
+   "SettingsWindow.swift:986"
   ]
  },
  {
   "key": "Record",
   "zh": "录制",
   "refs": [
-   "SettingsWindow.swift:977"
+   "SettingsWindow.swift:987"
   ]
  },
  {
   "key": "Reset to default",
   "zh": "恢复默认",
   "refs": [
-   "SettingsWindow.swift:999"
+   "SettingsWindow.swift:1009"
   ]
  },
  {
   "key": "Built-in",
   "zh": "内置",
   "refs": [
-   "SettingsWindow.swift:1051",
-   "SettingsWindow.swift:1072",
-   "SettingsWindow.swift:1096",
-   "SettingsWindow.swift:1101"
+   "SettingsWindow.swift:1061",
+   "SettingsWindow.swift:1082",
+   "SettingsWindow.swift:1106",
+   "SettingsWindow.swift:1111"
   ]
  },
  {
   "key": "Official",
   "zh": "官方",
   "refs": [
-   "SettingsWindow.swift:1052",
-   "SettingsWindow.swift:1073"
+   "SettingsWindow.swift:1062",
+   "SettingsWindow.swift:1083"
   ]
  },
  {
   "key": "Updated with TabFlick. They can't be removed, only turned off. A plugin that's off no longer shows up in the search panel or the menu bar.",
   "zh": "跟着 TabFlick 一起更新，不能卸载，只能关掉。关掉的插件不再出现在搜索面板和菜单栏里。",
   "refs": [
-   "SettingsWindow.swift:1103"
+   "SettingsWindow.swift:1113"
   ]
  },
  {
   "key": "No plugins installed yet. Pick one under Available.",
   "zh": "还没有装插件，在下面「可安装」里挑。",
   "refs": [
-   "SettingsWindow.swift:1109"
+   "SettingsWindow.swift:1119"
   ]
  },
  {
   "key": "Update to {0}",
   "zh": "更新到 {0}",
   "refs": [
-   "SettingsWindow.swift:1119",
+   "SettingsWindow.swift:1129",
    "TabSearchPanel.swift:3152"
   ]
  },
@@ -1855,280 +1869,280 @@
   "key": "Installed",
   "zh": "已安装",
   "refs": [
-   "SettingsWindow.swift:1135"
+   "SettingsWindow.swift:1145"
   ]
  },
  {
   "key": "Update All",
   "zh": "全部更新",
   "refs": [
-   "SettingsWindow.swift:1138"
+   "SettingsWindow.swift:1148"
   ]
  },
  {
   "key": "Menu Bar Order",
   "zh": "菜单栏里的顺序",
   "refs": [
-   "SettingsWindow.swift:1166"
+   "SettingsWindow.swift:1176"
   ]
  },
  {
   "key": "Plugins with “Show in Menu Bar” turned on are listed here.",
   "zh": "在插件页打开「在菜单栏显示」的插件列在这里。",
   "refs": [
-   "SettingsWindow.swift:1168"
+   "SettingsWindow.swift:1178"
   ]
  },
  {
   "key": "Loading the plugin list…",
   "zh": "正在取插件列表…",
   "refs": [
-   "SettingsWindow.swift:1178"
+   "SettingsWindow.swift:1188"
   ]
  },
  {
   "key": "Couldn't load the plugin list: {0}",
   "zh": "取不到插件列表：{0}",
   "refs": [
-   "SettingsWindow.swift:1181"
+   "SettingsWindow.swift:1191"
   ]
  },
  {
   "key": "Every plugin in the store is installed.",
   "zh": "商店里的插件都装上了。",
   "refs": [
-   "SettingsWindow.swift:1184"
+   "SettingsWindow.swift:1194"
   ]
  },
  {
   "key": "Available",
   "zh": "可安装",
   "refs": [
-   "SettingsWindow.swift:1192"
+   "SettingsWindow.swift:1202"
   ]
  },
  {
   "key": "Checked at {0}",
   "zh": "检查于 {0}",
   "refs": [
-   "SettingsWindow.swift:1195"
+   "SettingsWindow.swift:1205"
   ]
  },
  {
   "key": "Refresh",
   "zh": "刷新",
   "refs": [
-   "SettingsWindow.swift:1199"
+   "SettingsWindow.swift:1209"
   ]
  },
  {
   "key": "Official plugins only. Each one lists the sites it connects to, and anything else is blocked.",
   "zh": "只有官方插件。装之前写明它会访问哪些网站，插件联网出了这个范围一律拦下。",
   "refs": [
-   "SettingsWindow.swift:1204"
+   "SettingsWindow.swift:1214"
   ]
  },
  {
   "key": "Remove “{0}”?",
   "zh": "卸载「{0}」？",
   "refs": [
-   "SettingsWindow.swift:1210"
+   "SettingsWindow.swift:1220"
   ]
  },
  {
   "key": "Remove, Keep Data",
   "zh": "卸载，保留数据",
   "refs": [
-   "SettingsWindow.swift:1214"
+   "SettingsWindow.swift:1224"
   ]
  },
  {
   "key": "Remove and Delete Data",
   "zh": "卸载并删除数据",
   "refs": [
-   "SettingsWindow.swift:1215"
+   "SettingsWindow.swift:1225"
   ]
  },
  {
   "key": "If you keep its data (watchlists, saved cities), it comes back when you reinstall.",
   "zh": "插件存的数据（比如自选、收藏的城市）保留的话，重装回来还在。",
   "refs": [
-   "SettingsWindow.swift:1222"
+   "SettingsWindow.swift:1232"
   ]
  },
  {
   "key": "Works offline",
   "zh": "不联网",
   "refs": [
-   "SettingsWindow.swift:1238"
+   "SettingsWindow.swift:1248"
   ]
  },
  {
   "key": "Connects to {0}",
   "zh": "会访问 {0}",
   "refs": [
-   "SettingsWindow.swift:1239"
+   "SettingsWindow.swift:1249"
   ]
  },
  {
   "key": "Needs TabFlick {0}",
   "zh": "需要 TabFlick {0}",
   "refs": [
-   "SettingsWindow.swift:1248"
+   "SettingsWindow.swift:1258"
   ]
  },
  {
   "key": "Install",
   "zh": "安装",
   "refs": [
-   "SettingsWindow.swift:1254"
+   "SettingsWindow.swift:1264"
   ]
  },
  {
   "key": "Turned off. Turn it on in Plugins for these settings to take effect.",
   "zh": "已关闭。在「插件」页打开后这里的设置才生效。",
   "refs": [
-   "SettingsWindow.swift:1343"
+   "SettingsWindow.swift:1353"
   ]
  },
  {
   "key": "In the Search Panel",
   "zh": "在搜索面板里",
   "refs": [
-   "SettingsWindow.swift:1356"
+   "SettingsWindow.swift:1366"
   ]
  },
  {
   "key": "Adds “{0}” to the menu bar menu; hover it to see the contents.",
   "zh": "状态栏菜单里多一行「{0}」，展开看内容。",
   "refs": [
-   "SettingsWindow.swift:1406"
+   "SettingsWindow.swift:1416"
   ]
  },
  {
   "key": "Type a keyword and this item comes first; ↩ runs it. Separate keywords with spaces. Leave it empty to search by name.",
   "zh": "打出关键词，这一项排在最前，回车就执行。多个关键词用空格分开，不填就按名字搜。",
   "refs": [
-   "SettingsWindow.swift:1447"
+   "SettingsWindow.swift:1457"
   ]
  },
  {
   "key": "Test",
   "zh": "测试",
   "refs": [
-   "SettingsWindow.swift:1493"
+   "SettingsWindow.swift:1503"
   ]
  },
  {
   "key": "Testing…",
   "zh": "正在测试…",
   "refs": [
-   "SettingsWindow.swift:1505"
+   "SettingsWindow.swift:1515"
   ]
  },
  {
   "key": "Couldn't run the test",
   "zh": "没能测试",
   "refs": [
-   "SettingsWindow.swift:1532"
+   "SettingsWindow.swift:1542"
   ]
  },
  {
   "key": "No response",
   "zh": "没有回应",
   "refs": [
-   "SettingsWindow.swift:1537"
+   "SettingsWindow.swift:1547"
   ]
  },
  {
   "key": "Try again in a moment.",
   "zh": "过一会儿再试。",
   "refs": [
-   "SettingsWindow.swift:1538"
+   "SettingsWindow.swift:1548"
   ]
  },
  {
   "key": "Up and down colors",
   "zh": "涨跌颜色",
   "refs": [
-   "SettingsWindow.swift:1600"
+   "SettingsWindow.swift:1610"
   ]
  },
  {
   "key": "Red up, green down",
   "zh": "红涨绿跌",
   "refs": [
-   "SettingsWindow.swift:1601"
+   "SettingsWindow.swift:1611"
   ]
  },
  {
   "key": "Green up, red down",
   "zh": "绿涨红跌",
   "refs": [
-   "SettingsWindow.swift:1602"
+   "SettingsWindow.swift:1612"
   ]
  },
  {
   "key": "Show",
   "zh": "列几个",
   "refs": [
-   "SettingsWindow.swift:1613"
+   "SettingsWindow.swift:1623"
   ]
  },
  {
   "key": "Sort by",
   "zh": "排序",
   "refs": [
-   "SettingsWindow.swift:1618"
+   "SettingsWindow.swift:1628"
   ]
  },
  {
   "key": "Version {0}",
   "zh": "版本 {0}",
   "refs": [
-   "SettingsWindow.swift:1643"
+   "SettingsWindow.swift:1653"
   ]
  },
  {
   "key": "What's New",
   "zh": "本版更新内容",
   "refs": [
-   "SettingsWindow.swift:1648"
+   "SettingsWindow.swift:1658"
   ]
  },
  {
   "key": "MRU tab switching, plus tab management and pins that persist.",
   "zh": "按最近使用顺序切换标签，外加标签管理和置顶常驻。",
   "refs": [
-   "SettingsWindow.swift:1655"
+   "SettingsWindow.swift:1665"
   ]
  },
  {
   "key": "Sponsor",
   "zh": "赞助开发",
   "refs": [
-   "SettingsWindow.swift:1669"
+   "SettingsWindow.swift:1679"
   ]
  },
  {
   "key": "Website",
   "zh": "官网",
   "refs": [
-   "SettingsWindow.swift:1674"
+   "SettingsWindow.swift:1684"
   ]
  },
  {
   "key": "Report an Issue",
   "zh": "反馈问题",
   "refs": [
-   "SettingsWindow.swift:1678"
+   "SettingsWindow.swift:1688"
   ]
  },
  {
   "key": "Installing…",
   "zh": "安装中…",
   "refs": [
-   "SettingsWindow.swift:1697",
+   "SettingsWindow.swift:1707",
    "UpdateDialog.swift:185"
   ]
  },
@@ -2136,28 +2150,28 @@
   "key": "Downloading…",
   "zh": "下载中…",
   "refs": [
-   "SettingsWindow.swift:1699"
+   "SettingsWindow.swift:1709"
   ]
  },
  {
   "key": "Update to {0}…",
   "zh": "更新到 {0}…",
   "refs": [
-   "SettingsWindow.swift:1701"
+   "SettingsWindow.swift:1711"
   ]
  },
  {
   "key": "Checking…",
   "zh": "检查中…",
   "refs": [
-   "SettingsWindow.swift:1710"
+   "SettingsWindow.swift:1720"
   ]
  },
  {
   "key": "Check for Updates",
   "zh": "检查更新",
   "refs": [
-   "SettingsWindow.swift:1712"
+   "SettingsWindow.swift:1722"
   ]
  },
  {
@@ -2171,14 +2185,14 @@
   "key": "Use at least one of ⌘ / ⌃ / ⌥. Esc cancels. Works only while a browser is frontmost — watch out for ⌘T and ⌘D.",
   "zh": "至少带一个 ⌘ / ⌃ / ⌥。Esc 取消录制。只在浏览器前台生效，别撞上 ⌘T、⌘D。",
   "refs": [
-   "SettingsWindow.swift:489"
+   "SettingsWindow.swift:499"
   ]
  },
  {
   "key": "Use at least one of ⌘ / ⌃ / ⌥. Esc cancels. The in-browser key overrides the page's own; the other one works in every app.",
   "zh": "至少带一个 ⌘ / ⌃ / ⌥。Esc 取消录制。浏览器里那个会盖住网页自己的同名快捷键；别的 App 里那个在所有 App 里都生效。",
   "refs": [
-   "SettingsWindow.swift:830"
+   "SettingsWindow.swift:840"
   ]
  },
  {

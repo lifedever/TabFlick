@@ -356,6 +356,7 @@ final class AppSettings: ObservableObject {
         static let appearance = "appearance"
         static let switcherLayout = "switcherLayout"
         static let updateCheckFrequency = "updateCheckFrequency"
+        static let doubleClickToClose = "doubleClickToClose"
         static let allowTabClose = "allowTabClose"
         static let tabLifetime = "tabLifetime"
         static let undoCloseTab = "undoCloseTab"
@@ -437,6 +438,10 @@ final class AppSettings: ObservableObject {
             guard oldValue != switcherLayout else { return }
             UserDefaults.standard.set(switcherLayout.rawValue, forKey: Key.switcherLayout)
         }
+    }
+
+    @Published var doubleClickToClose: Bool {
+        didSet { UserDefaults.standard.set(doubleClickToClose, forKey: Key.doubleClickToClose) }
     }
 
     /// 悬停切换器卡片时是否显示 ✕（点击直接关闭标签）。
@@ -765,6 +770,7 @@ final class AppSettings: ObservableObject {
         scopeToWindow = defaults.bool(forKey: Key.scopeToWindow)
         appearance = AppAppearance(rawValue: defaults.string(forKey: Key.appearance) ?? "") ?? .system
         switcherLayout = SwitcherLayout(rawValue: defaults.string(forKey: Key.switcherLayout) ?? "") ?? .strip
+        doubleClickToClose = defaults.bool(forKey: Key.doubleClickToClose)
         allowTabClose = defaults.bool(forKey: Key.allowTabClose)   // 未设置时即默认 false
         tabLifetime = TabLifetime(rawValue: defaults.string(forKey: Key.tabLifetime) ?? "") ?? .forever
         undoCloseTab = defaults.object(forKey: Key.undoCloseTab) == nil ? true : defaults.bool(forKey: Key.undoCloseTab)

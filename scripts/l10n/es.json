@@ -94,6 +94,8 @@
   "Syncs both ways: pinning adds; unpinning or closing the tab removes, closing the whole window doesn't. Restored on restart, at the page you last viewed.": "Sincronización en ambos sentidos: fijar añade; dejar de fijar o cerrar la pestaña quita, y cerrar la ventana entera no cuenta. Se restauran al reiniciar, en la última página vista.",
   "Pinned tabs": "Pestañas fijadas",
   "Pinned tabs · {0}": "Pestañas fijadas · {0}",
+  "Double-click to close tabs": "Cerrar pestañas con doble clic",
+  "Double-click a tab in the browser’s tab bar to close it. Pinned tabs stay open.": "Haz doble clic en una pestaña de la barra de pestañas para cerrarla. Las pestañas fijadas permanecen abiertas.",
   "Show close button on hover in the switcher": "Mostrar botón de cerrar al pasar el puntero en el selector",
   "Hidden when only two tabs are left. Not available in the global switcher.": "Se oculta cuando solo quedan dos pestañas. No disponible en el selector global.",
   "Closing tabs": "Cierre de pestañas",

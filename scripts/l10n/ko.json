@@ -94,6 +94,8 @@
   "Syncs both ways: pinning adds; unpinning or closing the tab removes, closing the whole window doesn't. Restored on restart, at the page you last viewed.": "브라우저와 양방향으로 동기화됩니다. 고정하면 추가되고, 고정 해제하거나 탭을 닫으면 제거됩니다. 창 전체를 닫는 것은 해당되지 않습니다. 재시작하면 마지막으로 본 페이지로 복원됩니다.",
   "Pinned tabs": "고정된 탭",
   "Pinned tabs · {0}": "고정된 탭 · {0}개",
+  "Double-click to close tabs": "이중 클릭으로 탭 닫기",
+  "Double-click a tab in the browser’s tab bar to close it. Pinned tabs stay open.": "브라우저 탭 막대에서 탭을 이중 클릭하면 닫힙니다. 고정된 탭은 닫히지 않습니다.",
   "Show close button on hover in the switcher": "전환기에서 포인터를 올리면 닫기 버튼 표시",
   "Hidden when only two tabs are left. Not available in the global switcher.": "탭이 두 개만 남으면 표시되지 않습니다. 전역 전환기에는 이 버튼이 없습니다.",
   "Closing tabs": "탭 닫기",

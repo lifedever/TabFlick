@@ -94,6 +94,8 @@
   "Syncs both ways: pinning adds; unpinning or closing the tab removes, closing the whole window doesn't. Restored on restart, at the page you last viewed.": "與瀏覽器雙向同步：固定即加入，取消固定或關掉分頁即移除，關掉整個視窗不算。重新啟動後會自動還原，停在你最後看的那一頁。",
   "Pinned tabs": "固定分頁",
   "Pinned tabs · {0}": "固定分頁 · {0} 個",
+  "Double-click to close tabs": "按兩下關閉分頁",
+  "Double-click a tab in the browser’s tab bar to close it. Pinned tabs stay open.": "在瀏覽器的分頁列上按兩下分頁就會關閉，固定分頁除外。",
   "Show close button on hover in the switcher": "切換器中懸停時顯示關閉按鈕",
   "Hidden when only two tabs are left. Not available in the global switcher.": "只剩兩個分頁時不顯示。全域切換器沒有這個按鈕。",
   "Closing tabs": "關閉分頁",

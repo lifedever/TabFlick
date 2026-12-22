@@ -94,6 +94,8 @@
   "Syncs both ways: pinning adds; unpinning or closing the tab removes, closing the whole window doesn't. Restored on restart, at the page you last viewed.": "Synchronisiert in beide Richtungen: Anpinnen fügt hinzu; Loslösen oder Schließen des Tabs entfernt, das ganze Fenster zu schließen nicht. Wird beim Neustart wiederhergestellt – mit der zuletzt angesehenen Seite.",
   "Pinned tabs": "Angepinnte Tabs",
   "Pinned tabs · {0}": "Angepinnte Tabs · {0}",
+  "Double-click to close tabs": "Tabs per Doppelklick schließen",
+  "Double-click a tab in the browser’s tab bar to close it. Pinned tabs stay open.": "Ein Doppelklick auf einen Tab in der Tableiste schließt ihn. Angepinnte Tabs bleiben geöffnet.",
   "Show close button on hover in the switcher": "Schließen-Taste im Umschalter beim Überfahren zeigen",
   "Hidden when only two tabs are left. Not available in the global switcher.": "Ausgeblendet, wenn nur noch zwei Tabs übrig sind. Nicht im globalen Umschalter verfügbar.",
   "Closing tabs": "Tabs schließen",

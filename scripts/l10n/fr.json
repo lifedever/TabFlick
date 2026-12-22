@@ -94,6 +94,8 @@
   "Syncs both ways: pinning adds; unpinning or closing the tab removes, closing the whole window doesn't. Restored on restart, at the page you last viewed.": "Synchronisé dans les deux sens : épingler ajoute ; désépingler ou fermer l’onglet retire, fermer toute la fenêtre ne retire rien. Restaurés au redémarrage, sur la dernière page consultée.",
   "Pinned tabs": "Onglets épinglés",
   "Pinned tabs · {0}": "Onglets épinglés · {0}",
+  "Double-click to close tabs": "Fermer les onglets par double-clic",
+  "Double-click a tab in the browser’s tab bar to close it. Pinned tabs stay open.": "Double-cliquez sur un onglet dans la barre d’onglets pour le fermer. Les onglets épinglés restent ouverts.",
   "Show close button on hover in the switcher": "Afficher le bouton Fermer au survol dans le sélecteur",
   "Hidden when only two tabs are left. Not available in the global switcher.": "Masqué s'il ne reste que deux onglets. Indisponible dans le sélecteur global.",
   "Closing tabs": "Fermeture des onglets",

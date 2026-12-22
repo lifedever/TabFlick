@@ -164,6 +164,28 @@ const tab = (id, url, extra = {}) => ({
 });
 
 (async () => {
+  for (const [name, change, focused, expected] of [
+    ["第一下选中后，双击关闭", {}, true, 1],
+    ["置顶标签不关", { pinned: true }, true, 0],
+    ["已经切走不关", { active: false }, true, 0],
+    ["同标题不同标签不关", { id: 2 }, true, 0],
+    ["标题已变不关", { title: "another" }, true, 0],
+    ["窗口失焦不关", {}, false, 0],
+  ]) {
+    const target = tab(1, "https://x.example/", { active: true, ...change });
+    const ctx = loadExtension({ tabs: [target] });
+    ctx.sandbox.chrome.windows.get = async (id, opts) => ({
+      focused: id === 1 && focused, tabs: opts.populate ? [target] : [],
+    });
+    await ctx.run("pushMRU()");
+    await ctx.run(`handleHelperMessage(JSON.stringify({
+      type: "closeDoubleClickedTab", windowId: 1, tabId: 1, title: "T1"
+    }))`);
+    await settle();
+    check(name, ctx.removed.length === expected);
+    if (expected) check("双击按手动关闭存档", ctx.archived()[0]?.reason === "manual");
+  }
+
   // ── 基线 ────────────────────────────────────────────────────────────
   {
     console.log("手动关闭的标签会连元信息一起存档（基线）");

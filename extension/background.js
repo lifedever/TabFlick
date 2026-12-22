@@ -1008,6 +1008,19 @@ async function handleHelperMessage(raw) {
         }
       }
       break;
+    case "closeDoubleClickedTab":
+      // 第一下已选中标签。用浏览器的实时状态复核，过期的 MRU 不能关掉别的标签。
+      try {
+        const win = await chrome.windows.get(msg.windowId, { populate: true });
+        const tab = win.tabs.find(t => t.active);
+        if (win.focused && tab && tab.id === msg.tabId && tab.title === msg.title
+            && tab.pinned === false) {
+          await chrome.tabs.remove(tab.id);
+        }
+      } catch (e) {
+        send({ type: "log", message: `closeDoubleClickedTab failed: ${e}` });
+      }
+      break;
     case "close":
       // 浮层卡片上的 ✕。关闭成功会触发 onRemoved → forgetTab → pushMRU，
       // 不用在这里重复维护 MRU。

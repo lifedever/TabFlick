@@ -450,6 +450,16 @@ private struct TabManagementPane: View {
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
 
+                Toggle(isOn: $settings.doubleClickToClose) {
+                    Text(L10n.t("双击关闭标签", "Double-click to close tabs"))
+                }
+                .toggleStyle(.switch)
+
+                Text(L10n.t("双击浏览器标签栏里的标签就会关闭，置顶标签除外。",
+                            "Double-click a tab in the browser’s tab bar to close it. Pinned tabs stay open."))
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+
                 Toggle(isOn: $settings.undoCloseTab) {
                     Text(L10n.t("⌘Z 恢复刚关闭的标签", "⌘Z reopens the tab you just closed"))
                 }

@@ -1632,7 +1632,7 @@ enum ChromeWindowLocator {
 
     // MARK: AX 取值
 
-    private static func axElement(_ element: AXUIElement, _ attribute: String) -> AXUIElement? {
+    nonisolated static func axElement(_ element: AXUIElement, _ attribute: String) -> AXUIElement? {
         var raw: CFTypeRef?
         guard AXUIElementCopyAttributeValue(element, attribute as CFString, &raw) == .success,
               let value = raw, CFGetTypeID(value) == AXUIElementGetTypeID()
@@ -1640,21 +1640,21 @@ enum ChromeWindowLocator {
         return (value as! AXUIElement)
     }
 
-    private static func axPoint(_ element: AXUIElement, _ attribute: String) -> CGPoint? {
+    nonisolated static func axPoint(_ element: AXUIElement, _ attribute: String) -> CGPoint? {
         guard let value = axValue(element, attribute) else { return nil }
         var point = CGPoint.zero
         guard AXValueGetValue(value, .cgPoint, &point) else { return nil }
         return point
     }
 
-    private static func axSize(_ element: AXUIElement, _ attribute: String) -> CGSize? {
+    nonisolated static func axSize(_ element: AXUIElement, _ attribute: String) -> CGSize? {
         guard let value = axValue(element, attribute) else { return nil }
         var size = CGSize.zero
         guard AXValueGetValue(value, .cgSize, &size) else { return nil }
         return size
     }
 
-    private static func axValue(_ element: AXUIElement, _ attribute: String) -> AXValue? {
+    nonisolated private static func axValue(_ element: AXUIElement, _ attribute: String) -> AXValue? {
         var raw: CFTypeRef?
         guard AXUIElementCopyAttributeValue(element, attribute as CFString, &raw) == .success,
               let value = raw, CFGetTypeID(value) == AXValueGetTypeID()

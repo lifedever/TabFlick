@@ -94,6 +94,8 @@
   "Syncs both ways: pinning adds; unpinning or closing the tab removes, closing the whole window doesn't. Restored on restart, at the page you last viewed.": "ブラウザと双方向に同期します。固定すると追加、固定を解除するかタブを閉じると削除されます。ウインドウごと閉じた場合は削除されません。ブラウザを再起動すると、最後に見ていたページで復元されます。",
   "Pinned tabs": "固定タブ",
   "Pinned tabs · {0}": "固定タブ · {0}",
+  "Double-click to close tabs": "ダブルクリックでタブを閉じる",
+  "Double-click a tab in the browser’s tab bar to close it. Pinned tabs stay open.": "ブラウザのタブバーでタブをダブルクリックすると閉じます。固定したタブは閉じません。",
   "Show close button on hover in the switcher": "スイッチャーでポインタを重ねると閉じるボタンを表示",
   "Hidden when only two tabs are left. Not available in the global switcher.": "タブが残り2つのときは表示されません。グローバルスイッチャーにはこのボタンはありません。",
   "Closing tabs": "タブを閉じる",

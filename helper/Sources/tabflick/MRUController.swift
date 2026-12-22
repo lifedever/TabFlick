@@ -580,7 +580,7 @@ final class MRUController {
     /// 低于它不影响基本功能，但有功能用不上（操作里的重新加载 / 删除历史、多 Profile 分账），
     /// 状态栏、设置页、搜索面板给不打扰的提示（用户 2026-09-27 要的）。和上面那个
     /// `requiredExtensionVersion`（协议不兼容才提，弹窗）是两回事。
-    static let latestExtensionVersion = "0.25.2"
+    static let latestExtensionVersion = "0.30.0"
 
     /// 版本比较（按数字逐段，缺位补 0）：v 是否低于 required。
     private static func isOlder(_ v: String, than required: String) -> Bool {
@@ -824,10 +824,33 @@ final class MRUController {
         updateReadiness()
     }
 
+    private let doubleClick = TabDoubleClick()
+    private var doubleClickWatch: AnyCancellable?
+
+    // 在后台 AX 查询前固定目标。查询期间即使换到同名标签，也不能改关新标签。
+    private func prepareDoubleClick(browser: String) -> TabDoubleClick.HitHandler? {
+        invalidateProfilePick()
+        guard let id = activeClientID, let client = clients[id], client.browser == browser,
+              let tab = client.tabs.first, tab.windowId == client.currentWindowId,
+              tab.pinned == false, favorite(of: tab, clientID: id) == nil else { return nil }
+        return { [weak self] label in
+            guard let self, TabHitTest.matches(label, title: tab.title),
+                  clients[id]?.tabs.first?.id == tab.id,
+                  supportsPanelCommands(id, since: "0.30.0") else { return }
+            server.send(["type": "closeDoubleClickedTab", "tabId": tab.id,
+                         "windowId": tab.windowId, "title": tab.title], to: id)
+        }
+    }
+
     init(server: WebSocketServer, settings: AppSettings) {
         self.server = server
         self.settings = settings
         self.overlay = OverlayPanel(settings: settings)
+        doubleClickWatch = settings.$doubleClickToClose.removeDuplicates().sink { [weak self] enabled in
+            self?.doubleClick.configure(enabled: enabled) { [weak self] browser in
+                self?.prepareDoubleClick(browser: browser)
+            }
+        }
         thumbnails.warmUp()   // 磁盘上的图先读进来，第一次按 ⌃⇥ 就有画面
         // 已关闭列表的 favicon 也要能立刻显示。IconCache 只在内存里，helper
         // 一重启就空了 —— 存档却还在，不预热的话那一整段都是 globe 占位。

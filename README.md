@@ -119,7 +119,7 @@ Open from the menu bar icon, or ⌘, in the search panel. Changes apply immediat
 | General | Language, appearance, open at login, update checks, apps excluded from the global switcher |
 | Switcher | Shortcut, per-window scope, layout, global switcher |
 | Search panel | On/off, both shortcuts, what "All" shows when empty, Tab order and which modes are in it, site search templates |
-| Tabs | Pinned tabs, idle tab lifetime, pin shortcut |
+| Tabs | Pinned tabs, optional double-click to close unpinned tabs, idle tab lifetime, pin shortcut |
 | Folders / Open With | Favorite folders and the apps offered to open them |
 | Browsers | Connection and extension version per browser |
 
