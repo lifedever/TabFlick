@@ -196,6 +196,8 @@ tabflick.register({
 
 给只在本机上的东西做列表（Claude Code 的会话），回车在用户选的终端里执行一条命令（`claude --resume <会话 ID>`）。需要 TabFlick 0.30.0（`tabflick.features` 里有 `"files"` 和 `"terminal"`），manifest 写上 `minAppVersion`。参考 `claude-code`。
 
+`codex` 同时声明本地文件、App 和终端。只读 `~/.codex/sessions` 和标题索引 `~/.codex/session_index.jsonl`，按文件修改时间找最近 30 天的会话。列表首个动作和菜单把已核对的会话 UUID 交给 `com.openai.codex`，⌘↩ 也能选在原目录执行 `codex resume <UUID>`。不需要声明整个 `~/.codex`。
+
 ```json
 "files": ["~/.claude/projects"],
 "terminal": {

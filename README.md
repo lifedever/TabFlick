@@ -45,6 +45,7 @@ One box for open tabs, recently closed tabs, bookmarks, history, favorite folder
 - **Nothing found? Search the web** with the browser's own default engine, or with site search such as GitHub and YouTube (templates are editable).
 - **From any app.** ⌥Space opens the panel outside the browser and searches every connected browser's tabs. With nothing typed it lists recent browser tabs and running apps together, most recent first; Enter goes back to what you were doing before. Clicking the TabFlick icon in the browser toolbar opens the same panel.
 - **⌘↩ for actions.** Copy the URL, title or a Markdown link, reload, open the page in another browser, return a pinned tab to its pinned URL, close the tab, delete from history, open a folder with another app or copy its path. The footer shows what Enter will do.
+- **Codex sessions.** Install Codex in Settings → Plugins, then search for `codex` to browse the last 30 days of local sessions. Click a session or press Return to open it in ChatGPT for Mac. Press ⌘↩ to resume in a terminal. Search by project, branch or title, or browse by project in the menu bar.
 - **Built-in commands.** Type "lock" to lock the screen. In Finder, press ⌥Space and type "open" to open the selected files or folders with another app, such as a folder in VS Code. Apps like CleanShot X and Amphetamine get their own plugins in the plugin store (Settings → Plugins): install one and its commands show up when you type, for example "capture" or "ocr" for CleanShot X, and it can sit in the menu bar.
 - **Learns as you go.** Search the same thing again and what you picked last time comes first; the closest match gets its own top row. Word initials (`pr` finds Pull Request) and one-letter typos still match.
 - **Duplicate tabs are marked**, with an action to close the others.
@@ -66,7 +67,7 @@ One box for open tabs, recently closed tabs, bookmarks, history, favorite folder
 
 Requires macOS 14+ and Chrome (or another Chromium browser) 116+.
 
-1. **App.** Download the DMG for your Mac from [Releases](https://github.com/lifedever/TabFlick/releases/latest) (`arm64` for Apple Silicon, `x86_64` for Intel) and drag TabFlick into Applications. If macOS says the developer can't be verified, right-click TabFlick in Applications and choose Open.
+1. **App.** Download the DMG for your Mac from [Releases](https://github.com/lifedever/TabFlick/releases/latest) (`arm64` for Apple Silicon, `x86_64` for Intel) and drag TabFlick into Applications. Releases are signed with Developer ID and notarized by Apple. You may need to grant Accessibility access again when upgrading from the previous signing identity.
 2. **Extension.** In TabFlick's Settings → Browsers, click **Install Extension** next to your browser. In the extensions page that opens, turn on Developer mode and drag the folder from the small window onto the page. To install by hand instead: download [TabFlick-Extension.zip](https://github.com/lifedever/TabFlick/releases/latest/download/TabFlick-Extension.zip), unzip it somewhere permanent, open `chrome://extensions`, turn on Developer mode and click **Load unpacked**. [Step-by-step guide](https://www.lifedever.com/TabFlick/install-extension.html).
 3. **Accessibility.** On first launch System Settings opens at Accessibility with TabFlick already in the list; turn it on and the app relaunches. A lit menu bar icon means both halves are connected.
 
@@ -83,7 +84,7 @@ cd TabFlick
 
 Use these scripts rather than a bare `swift build`: they pass the SDK path to the linker. Without it the binary records SDK 14.0 and macOS draws the whole app with the old appearance.
 
-Load `extension/` as an unpacked extension (step 2). When running from Terminal, macOS attributes the Accessibility permission to Terminal; quit it completely (⌘Q) after granting.
+Load `extension/` as an unpacked extension (step 2). Debug and installed builds use the same signing identity. Set `TABFLICK_TEAM_ID` to the team ID of your Developer ID Application certificate. See [build and release instructions](packaging/RELEASE.md).
 
 ## Shortcuts
 

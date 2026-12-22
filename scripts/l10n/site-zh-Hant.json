@@ -48,7 +48,7 @@
  "If the extension isn't connected, ⌃⇥ falls back to Chrome's own switching instead of doing nothing.": "擴充功能沒連上時，⌃⇥ 交回 Chrome 內建的切換，不會按了沒反應。",
  "An app plus a browser extension. Two minutes.": "一個 App 加一個瀏覽器擴充功能，兩分鐘裝好。",
  "Install the app": "安裝 App",
- "Download the DMG and drag TabFlick into Applications. If macOS says the developer can't be verified, right-click TabFlick in Applications and choose Open.": "下載 DMG，把 TabFlick 拖進「應用程式」。第一次打開時如果 macOS 提示無法驗證開發者，在「應用程式」裡對 TabFlick 按右鍵，選「打開」。",
+ "Download the DMG and drag TabFlick into Applications. Releases are notarized by Apple.": "下載 DMG，把 TabFlick 拖進「應用程式」。正式版已通過 Apple 公證。",
  "Download app": "下載 App",
  "Install the extension": "安裝擴充功能",
  "Unzip the extension, open chrome://extensions, turn on Developer mode, click Load unpacked and pick the folder.": "解壓縮擴充功能，打開 chrome://extensions，開啟「開發人員模式」，點「載入未封裝項目」並選擇資料夾。",

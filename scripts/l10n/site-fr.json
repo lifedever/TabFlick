@@ -48,7 +48,7 @@
  "If the extension isn't connected, ⌃⇥ falls back to Chrome's own switching instead of doing nothing.": "Si l'extension n'est pas connectée, ⌃⇥ revient au changement d'onglet intégré de Chrome au lieu de ne rien faire.",
  "An app plus a browser extension. Two minutes.": "Une app et une extension de navigateur. Deux minutes.",
  "Install the app": "Installer l'app",
- "Download the DMG and drag TabFlick into Applications. If macOS says the developer can't be verified, right-click TabFlick in Applications and choose Open.": "Téléchargez le DMG et faites glisser TabFlick dans Applications. Si macOS indique que le développeur ne peut pas être vérifié, cliquez avec le bouton droit sur TabFlick dans Applications et choisissez Ouvrir.",
+ "Download the DMG and drag TabFlick into Applications. Releases are notarized by Apple.": "Téléchargez le DMG et faites glisser TabFlick dans Applications. Les versions officielles sont notariées par Apple.",
  "Download app": "Télécharger l'app",
  "Install the extension": "Installer l'extension",
  "Unzip the extension, open chrome://extensions, turn on Developer mode, click Load unpacked and pick the folder.": "Décompressez l'extension, ouvrez chrome://extensions, activez le Mode développeur, cliquez sur Charger l'extension non empaquetée et choisissez le dossier.",

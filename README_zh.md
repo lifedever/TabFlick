@@ -45,6 +45,7 @@ Chrome 的 ⌃⇥ 按标签栏顺序走。TabFlick 让它按你用过的顺序�
 - **没找到就搜网页。** 用浏览器自己的默认引擎，也可以用 GitHub、YouTube 这类站内搜索（模板可改）。
 - **在别的 App 里也能用。** 按 ⌥Space，搜所有浏览器的标签。没输入时列的是最近用过的浏览器标签和正在运行的 App，按时间排在一起，回车回到上一件事。点浏览器工具栏上的 TabFlick 图标打开的也是它。
 - **⌘↩ 展开操作。** 拷贝网址、标题或 Markdown 链接，重新加载，换个浏览器打开，置顶标签回到置顶地址，关闭标签，从历史记录里删除，文件夹换个 App 打开或拷贝路径。底栏写着回车会做什么。
+- **Codex 会话。** 在设置 → 插件中安装 Codex，搜索 `codex` 查看最近 30 天的本机会话。点击会话或按回车在 ChatGPT 桌面客户端打开，按 ⌘↩ 可选在终端里继续。支持按项目、分支和标题搜索，也可以放进菜单栏。
 - **内置命令。** 打「锁定」锁屏。在访达里按 ⌥Space，打「打开方式」或「open」，用别的 App 打开选中的文件或文件夹，比如用 VS Code 打开一个目录。CleanShot X、Amphetamine 这些 App 在插件商店里各有一个插件（设置 → 插件）：装上之后打字就能命中它们的命令，比如打「截图」「ocr」用 CleanShot X 截图、识别文字，也可以放进菜单栏。
 - **越用越顺手。** 同一个词再搜时，上次选的那条排在前面；最贴切的一条单独提到最前。英文首字母（`pr` 找到 Pull Request）和打错一个字母也能找到。
 - **重复的标签会标出来**，操作里可以关掉其余几个。
@@ -66,7 +67,7 @@ Chrome 的 ⌃⇥ 按标签栏顺序走。TabFlick 让它按你用过的顺序�
 
 需要 macOS 14 以上，Chrome（或其他 Chromium 浏览器）116 以上。
 
-1. **装 App。** 从 [Releases](https://github.com/lifedever/TabFlick/releases/latest) 下载对应的 DMG（Apple 芯片选 `arm64`，Intel 选 `x86_64`），把 TabFlick 拖进「应用程序」。第一次打开如果提示无法验证开发者，在「应用程序」里右键 TabFlick 选「打开」。
+1. **装 App。** 从 [Releases](https://github.com/lifedever/TabFlick/releases/latest) 下载对应的 DMG（Apple 芯片选 `arm64`，Intel 选 `x86_64`），把 TabFlick 拖进「应用程序」。正式版已用 Developer ID 签名并通过 Apple 公证。从旧签名升级时，可能需要重新授权辅助功能。
 2. **装扩展。** TabFlick 设置 → 浏览器，点浏览器那一行的「安装扩展」，在打开的扩展页开启开发者模式，把小窗里的文件夹拖到页面上。也可以手动装：下载 [TabFlick-Extension.zip](https://github.com/lifedever/TabFlick/releases/latest/download/TabFlick-Extension.zip)，解压到不会误删的位置，打开 `chrome://extensions`，开启开发者模式，点「加载已解压的扩展程序」选中文件夹。[图文步骤](https://www.lifedever.com/TabFlick/install-extension.html)。
 3. **给辅助功能权限。** 第一次启动会打开「系统设置」的「辅助功能」页，TabFlick 已经在列表里，打开它的开关，App 会自动重启。菜单栏图标变亮就是两端连上了。
 
@@ -83,7 +84,7 @@ cd TabFlick
 
 别用裸的 `swift build`：这两个脚本会把 SDK 路径传给链接器，不传的话二进制记的是 SDK 14.0，macOS 会按旧外观画整个 App。
 
-扩展按第 2 步加载 `extension/` 目录。从终端运行时，辅助功能权限归到终端名下，授权后要完全退出终端（⌘Q）再打开。
+扩展按第 2 步加载 `extension/` 目录。调试包和安装版共用签名。用自己的 Developer ID Application 证书构建时，将 `TABFLICK_TEAM_ID` 设为自己的团队 ID。详见[构建与发布](packaging/RELEASE.md)。
 
 ## 快捷键
 

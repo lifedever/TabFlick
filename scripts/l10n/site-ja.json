@@ -48,7 +48,7 @@
  "If the extension isn't connected, ⌃⇥ falls back to Chrome's own switching instead of doing nothing.": "拡張機能が未接続のときは、⌃⇥はChrome標準の切り替えとして動作します。押しても何も起きない、ということはありません。",
  "An app plus a browser extension. Two minutes.": "Appとブラウザの拡張機能の2つ。2分で終わります。",
  "Install the app": "Appをインストール",
- "Download the DMG and drag TabFlick into Applications. If macOS says the developer can't be verified, right-click TabFlick in Applications and choose Open.": "DMGをダウンロードし、TabFlickを「アプリケーション」フォルダにドラッグします。「開発元を検証できません」と表示された場合は、「アプリケーション」フォルダでTabFlickを右クリックして「開く」を選んでください。",
+ "Download the DMG and drag TabFlick into Applications. Releases are notarized by Apple.": "DMG をダウンロードし、TabFlick を「アプリケーション」にドラッグします。正式版は Apple の公証を受けています。",
  "Download app": "Appをダウンロード",
  "Install the extension": "拡張機能をインストール",
  "Unzip the extension, open chrome://extensions, turn on Developer mode, click Load unpacked and pick the folder.": "拡張機能を解凍し、chrome://extensionsを開いてデベロッパー モードをオンにし、「パッケージ化されていない拡張機能を読み込む」をクリックしてフォルダを選びます。",

@@ -250,8 +250,8 @@
   "page": "docs/index.html"
  },
  {
-  "key": "Download the DMG and drag TabFlick into Applications. If macOS says the developer can't be verified, right-click TabFlick in Applications and choose Open.",
-  "zh": "下载 DMG，把 TabFlick 拖进「应用程序」。第一次打开如果提示无法验证开发者，在「应用程序」里右键 TabFlick 选「打开」。",
+  "key": "Download the DMG and drag TabFlick into Applications. Releases are notarized by Apple.",
+  "zh": "下载 DMG，把 TabFlick 拖进「应用程序」。正式版已通过 Apple 公证。",
   "page": "docs/index.html"
  },
  {
