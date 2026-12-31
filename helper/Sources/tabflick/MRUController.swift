@@ -891,6 +891,7 @@ final class MRUController {
             self?.pinnedHomeURL(tabID: item.tab.id, clientID: item.clientID)
         }
         search.model.webOpenerProvider = { WebOpeners.current }
+        search.model.memory = SearchMemory.shared
         search.model.suggestions = SuggestionStore.shared
         search.model.plugins = PluginRegistry.shared
         watchPluginUpdates()
@@ -1672,14 +1673,13 @@ final class MRUController {
                     }
                 }
             }
-        case .file(let file):
-            // 用默认的 App 打开；成功不弹 toast（App 自己会到前台），失败才说。日志不写文件名，只写类型
-            log("🔍 open recent file (\(file.contentType))")
-            let name = file.name
-            NSWorkspace.shared.open(URL(fileURLWithPath: file.path), configuration: NSWorkspace.OpenConfiguration()) { _, error in
+        case .file(let url):
+            // 最近文件和直接输入的路径都用系统默认方式打开，普通目录在访达中打开。
+            let name = url.lastPathComponent
+            NSWorkspace.shared.open(url, configuration: NSWorkspace.OpenConfiguration()) { _, error in
                 guard let error else { return }
                 Task { @MainActor in
-                    log("⚠️  open recent file failed: \(error.localizedDescription)")
+                    log("⚠️  open local item failed: \((error as NSError).code)")
                     Toast.show(L10n.t("打不开「\(name)」", "Couldn't open “\(name)”"),
                                detail: error.localizedDescription, kind: .failure)
                 }

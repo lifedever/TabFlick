@@ -42,6 +42,7 @@ One box for open tabs, recently closed tabs, bookmarks, history, favorite folder
 
 - **Tab changes scope.** All, Browser tabs, Search, History, Browser bookmarks, Recently closed, Folders, Apps. Pick which ones are in the cycle and their order in Settings.
 - **Pinyin works.** Chinese titles match full pinyin and initials.
+- **Open a local path.** In All, type or paste a path starting with `/`, `~/` or `\~/`. Return opens folders in Finder and files in their default app. Press ⌘↩ and choose Show in Finder to select a file in its containing folder.
 - **Nothing found? Search the web** with the browser's own default engine, or with site search such as GitHub and YouTube (templates are editable).
 - **From any app.** ⌥Space opens the panel outside the browser and searches every connected browser's tabs. With nothing typed it lists recent browser tabs and running apps together, most recent first; Enter goes back to what you were doing before. Clicking the TabFlick icon in the browser toolbar opens the same panel.
 - **⌘↩ for actions.** Copy the URL, title or a Markdown link, reload, open the page in another browser, return a pinned tab to its pinned URL, close the tab, delete from history, open a folder with another app or copy its path. The footer shows what Enter will do.

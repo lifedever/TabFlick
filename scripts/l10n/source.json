@@ -26,7 +26,7 @@
   "refs": [
    "AppCommands.swift:155",
    "SettingsWindow.swift:929",
-   "TabSearchPanel.swift:455"
+   "TabSearchPanel.swift:461"
   ]
  },
  {
@@ -109,7 +109,7 @@
   "refs": [
    "AppSettings.swift:54",
    "TabSearchPanel.swift:41",
-   "TabSearchPanel.swift:3538"
+   "TabSearchPanel.swift:3613"
   ]
  },
  {
@@ -126,7 +126,7 @@
   "refs": [
    "AppSettings.swift:56",
    "TabSearchPanel.swift:39",
-   "TabSearchPanel.swift:3535"
+   "TabSearchPanel.swift:3610"
   ]
  },
  {
@@ -354,7 +354,7 @@
   "zh": "没有可以结束的进程",
   "refs": [
    "BuiltinPlugins.swift:178",
-   "TabSearchPanel.swift:2996"
+   "TabSearchPanel.swift:3070"
   ]
  },
  {
@@ -384,7 +384,7 @@
   "zh": "端口 {0}",
   "refs": [
    "BuiltinPlugins.swift:199",
-   "TabSearchPanel.swift:4005"
+   "TabSearchPanel.swift:4081"
   ]
  },
  {
@@ -392,8 +392,8 @@
   "zh": "退出",
   "refs": [
    "BuiltinPlugins.swift:203",
-   "TabSearchPanel.swift:249",
-   "TabSearchPanel.swift:443",
+   "TabSearchPanel.swift:254",
+   "TabSearchPanel.swift:449",
    "main.swift:20"
   ]
  },
@@ -402,7 +402,7 @@
   "zh": "结束",
   "refs": [
    "BuiltinPlugins.swift:203",
-   "TabSearchPanel.swift:249"
+   "TabSearchPanel.swift:254"
   ]
  },
  {
@@ -410,7 +410,7 @@
   "zh": "强制退出",
   "refs": [
    "BuiltinPlugins.swift:204",
-   "TabSearchPanel.swift:446"
+   "TabSearchPanel.swift:452"
   ]
  },
  {
@@ -418,7 +418,7 @@
   "zh": "强制结束",
   "refs": [
    "BuiltinPlugins.swift:204",
-   "TabSearchPanel.swift:445"
+   "TabSearchPanel.swift:451"
   ]
  },
  {
@@ -457,7 +457,7 @@
   "zh": "「{0}」还没退出",
   "refs": [
    "BuiltinPlugins.swift:237",
-   "TabSearchPanel.swift:4202"
+   "TabSearchPanel.swift:4278"
   ]
  },
  {
@@ -472,7 +472,7 @@
   "zh": "没有权限结束「{0}」",
   "refs": [
    "BuiltinPlugins.swift:243",
-   "TabSearchPanel.swift:4208"
+   "TabSearchPanel.swift:4284"
   ]
  },
  {
@@ -480,7 +480,7 @@
   "zh": "没能结束「{0}」",
   "refs": [
    "BuiltinPlugins.swift:245",
-   "TabSearchPanel.swift:4210"
+   "TabSearchPanel.swift:4286"
   ]
  },
  {
@@ -618,7 +618,7 @@
   "zh": "在访达中显示",
   "refs": [
    "ExtensionInstallGuide.swift:145",
-   "TabSearchPanel.swift:433"
+   "TabSearchPanel.swift:439"
   ]
  },
  {
@@ -633,7 +633,7 @@
   "zh": "打开失败",
   "refs": [
    "FavoriteFolders.swift:407",
-   "MRUController.swift:1153",
+   "MRUController.swift:1154",
    "MRUController.swift:1738",
    "MRUController.swift:1754"
   ]
@@ -729,21 +729,21 @@
   "key": "Search failed",
   "zh": "搜索失败",
   "refs": [
-   "MRUController.swift:1162"
+   "MRUController.swift:1163"
   ]
  },
  {
   "key": "The extension in {0} didn't connect.",
   "zh": "{0} 里的扩展没连上。",
   "refs": [
-   "MRUController.swift:1163"
+   "MRUController.swift:1164"
   ]
  },
  {
   "key": "Couldn't open {0}",
   "zh": "打不开 {0}",
   "refs": [
-   "MRUController.swift:1670"
+   "MRUController.swift:1671"
   ]
  },
  {
@@ -851,7 +851,7 @@
   "zh": "下载最新的扩展包替换原文件夹，再到 chrome://extensions 重新加载。",
   "refs": [
    "MRUController.swift:1930",
-   "TabSearchPanel.swift:3044"
+   "TabSearchPanel.swift:3118"
   ]
  },
  {
@@ -946,7 +946,7 @@
   "zh": "粘贴",
   "refs": [
    "MainMenu.swift:62",
-   "TabSearchPanel.swift:452"
+   "TabSearchPanel.swift:458"
   ]
  },
  {
@@ -1053,8 +1053,8 @@
   "zh": "正在读取…",
   "refs": [
    "Plugins.swift:407",
-   "TabSearchPanel.swift:2999",
-   "TabSearchPanel.swift:3005"
+   "TabSearchPanel.swift:3073",
+   "TabSearchPanel.swift:3079"
   ]
  },
  {
@@ -1180,7 +1180,7 @@
   "refs": [
    "SettingsShell.swift:242",
    "SettingsShell.swift:284",
-   "TabSearchPanel.swift:3126"
+   "TabSearchPanel.swift:3200"
   ]
  },
  {
@@ -1245,10 +1245,10 @@
   "zh": "打开",
   "refs": [
    "SettingsWindow.swift:71",
-   "TabSearchPanel.swift:240",
-   "TabSearchPanel.swift:246",
+   "TabSearchPanel.swift:245",
    "TabSearchPanel.swift:251",
-   "TabSearchPanel.swift:253"
+   "TabSearchPanel.swift:256",
+   "TabSearchPanel.swift:258"
   ]
  },
  {
@@ -1787,7 +1787,7 @@
   "refs": [
    "SettingsWindow.swift:933",
    "TabSearchPanel.swift:32",
-   "TabSearchPanel.swift:3129"
+   "TabSearchPanel.swift:3203"
   ]
  },
  {
@@ -1862,7 +1862,7 @@
   "zh": "更新到 {0}",
   "refs": [
    "SettingsWindow.swift:1129",
-   "TabSearchPanel.swift:3152"
+   "TabSearchPanel.swift:3226"
   ]
  },
  {
@@ -2328,7 +2328,7 @@
   "zh": "更多",
   "refs": [
    "StatusItemController.swift:649",
-   "TabSearchPanel.swift:3202"
+   "TabSearchPanel.swift:3276"
   ]
  },
  {
@@ -2343,7 +2343,7 @@
   "zh": "取消收藏",
   "refs": [
    "StatusItemController.swift:706",
-   "TabSearchPanel.swift:440"
+   "TabSearchPanel.swift:446"
   ]
  },
  {
@@ -2677,493 +2677,493 @@
   "key": "Open in new tab",
   "zh": "在新标签打开",
   "refs": [
-   "TabSearchPanel.swift:198",
-   "TabSearchPanel.swift:236"
+   "TabSearchPanel.swift:202",
+   "TabSearchPanel.swift:241"
   ]
  },
  {
   "key": "Open in current tab",
   "zh": "在当前标签打开",
   "refs": [
-   "TabSearchPanel.swift:199",
-   "TabSearchPanel.swift:237"
+   "TabSearchPanel.swift:203",
+   "TabSearchPanel.swift:242"
   ]
  },
  {
   "key": "Open with {0}",
   "zh": "用 {0} 打开",
   "refs": [
-   "TabSearchPanel.swift:207",
-   "TabSearchPanel.swift:239",
-   "TabSearchPanel.swift:241",
+   "TabSearchPanel.swift:211",
    "TabSearchPanel.swift:244",
-   "TabSearchPanel.swift:245"
+   "TabSearchPanel.swift:246",
+   "TabSearchPanel.swift:249",
+   "TabSearchPanel.swift:250"
   ]
  },
  {
   "key": "Switch to tab",
   "zh": "切换到标签",
   "refs": [
-   "TabSearchPanel.swift:234"
+   "TabSearchPanel.swift:239"
   ]
  },
  {
   "key": "Reopen",
   "zh": "重新打开",
   "refs": [
-   "TabSearchPanel.swift:235"
+   "TabSearchPanel.swift:240"
   ]
  },
  {
   "key": "Open application",
   "zh": "打开应用",
   "refs": [
-   "TabSearchPanel.swift:242"
+   "TabSearchPanel.swift:247"
   ]
  },
  {
   "key": "Switch to window",
   "zh": "切换到窗口",
   "refs": [
-   "TabSearchPanel.swift:248"
+   "TabSearchPanel.swift:253"
   ]
  },
  {
   "key": "Copy result",
   "zh": "拷贝结果",
   "refs": [
-   "TabSearchPanel.swift:250",
-   "TabSearchPanel.swift:449"
+   "TabSearchPanel.swift:255",
+   "TabSearchPanel.swift:455"
   ]
  },
  {
   "key": "Search “{0}” in the browser",
   "zh": "在浏览器搜索“{0}”",
   "refs": [
-   "TabSearchPanel.swift:359"
+   "TabSearchPanel.swift:365"
   ]
  },
  {
   "key": "Search {0} for “{1}”",
   "zh": "在 {0} 搜索“{1}”",
   "refs": [
-   "TabSearchPanel.swift:360"
+   "TabSearchPanel.swift:366"
   ]
  },
  {
   "key": "Browser's default search engine, in a new tab",
   "zh": "浏览器默认搜索引擎，新标签打开",
   "refs": [
-   "TabSearchPanel.swift:366"
+   "TabSearchPanel.swift:372"
   ]
  },
  {
   "key": "Reload",
   "zh": "重新加载",
   "refs": [
-   "TabSearchPanel.swift:427"
+   "TabSearchPanel.swift:433"
   ]
  },
  {
   "key": "Return to pinned URL",
   "zh": "回到置顶地址",
   "refs": [
-   "TabSearchPanel.swift:428"
+   "TabSearchPanel.swift:434"
   ]
  },
  {
   "key": "Copy URL",
   "zh": "拷贝网址",
   "refs": [
-   "TabSearchPanel.swift:429"
+   "TabSearchPanel.swift:435"
   ]
  },
  {
   "key": "Copy title",
   "zh": "拷贝标题",
   "refs": [
-   "TabSearchPanel.swift:430"
+   "TabSearchPanel.swift:436"
   ]
  },
  {
   "key": "Copy Markdown link",
   "zh": "拷贝 Markdown 链接",
   "refs": [
-   "TabSearchPanel.swift:431"
+   "TabSearchPanel.swift:437"
   ]
  },
  {
   "key": "Copy path",
   "zh": "拷贝路径",
   "refs": [
-   "TabSearchPanel.swift:432"
+   "TabSearchPanel.swift:438"
   ]
  },
  {
   "key": "Get Info",
   "zh": "显示简介",
   "refs": [
-   "TabSearchPanel.swift:434"
+   "TabSearchPanel.swift:440"
   ]
  },
  {
   "key": "Show Package Contents",
   "zh": "显示包内容",
   "refs": [
-   "TabSearchPanel.swift:435"
+   "TabSearchPanel.swift:441"
   ]
  },
  {
   "key": "Close tab",
   "zh": "关闭标签",
   "refs": [
-   "TabSearchPanel.swift:436",
-   "TabSearchPanel.swift:3751"
+   "TabSearchPanel.swift:442",
+   "TabSearchPanel.swift:3827"
   ]
  },
  {
   "key": "Close other duplicate tabs",
   "zh": "关闭其余重复的标签",
   "refs": [
-   "TabSearchPanel.swift:437"
+   "TabSearchPanel.swift:443"
   ]
  },
  {
   "key": "Remove from recently closed",
   "zh": "从最近关闭中移除",
   "refs": [
-   "TabSearchPanel.swift:438"
+   "TabSearchPanel.swift:444"
   ]
  },
  {
   "key": "Delete from history",
   "zh": "从历史记录中删除",
   "refs": [
-   "TabSearchPanel.swift:439"
+   "TabSearchPanel.swift:445"
   ]
  },
  {
   "key": "Quit {0}",
   "zh": "退出 {0}",
   "refs": [
-   "TabSearchPanel.swift:442"
+   "TabSearchPanel.swift:448"
   ]
  },
  {
   "key": "Copy PID",
   "zh": "拷贝 PID",
   "refs": [
-   "TabSearchPanel.swift:447"
+   "TabSearchPanel.swift:453"
   ]
  },
  {
   "key": "Copy command line",
   "zh": "拷贝命令行",
   "refs": [
-   "TabSearchPanel.swift:448"
+   "TabSearchPanel.swift:454"
   ]
  },
  {
   "key": "Paste into {0}",
   "zh": "粘贴到 {0}",
   "refs": [
-   "TabSearchPanel.swift:451"
+   "TabSearchPanel.swift:457"
   ]
  },
  {
   "key": "Copy calculation",
   "zh": "拷贝算式和结果",
   "refs": [
-   "TabSearchPanel.swift:453"
+   "TabSearchPanel.swift:459"
   ]
  },
  {
   "key": "Continue with result",
   "zh": "用结果接着算",
   "refs": [
-   "TabSearchPanel.swift:454"
+   "TabSearchPanel.swift:460"
   ]
  },
  {
   "key": "Copy file",
   "zh": "拷贝文件",
   "refs": [
-   "TabSearchPanel.swift:456"
+   "TabSearchPanel.swift:462"
   ]
  },
  {
   "key": "Tab changes sort: {0}",
   "zh": "Tab 切换排序：{0}",
   "refs": [
-   "TabSearchPanel.swift:2954"
+   "TabSearchPanel.swift:3028"
   ]
  },
  {
   "key": "Tab cycles: {0}",
   "zh": "Tab 切换：{0}",
   "refs": [
-   "TabSearchPanel.swift:2956"
+   "TabSearchPanel.swift:3030"
   ]
  },
  {
   "key": "Open “{0}” with…",
   "zh": "「{0}」的打开方式",
   "refs": [
-   "TabSearchPanel.swift:2965"
+   "TabSearchPanel.swift:3039"
   ]
  },
  {
   "key": "Actions for “{0}”",
   "zh": "「{0}」的操作",
   "refs": [
-   "TabSearchPanel.swift:2966"
+   "TabSearchPanel.swift:3040"
   ]
  },
  {
   "key": "Filter by name, port or PID",
   "zh": "按名称、端口或 PID 过滤",
   "refs": [
-   "TabSearchPanel.swift:2968"
+   "TabSearchPanel.swift:3042"
   ]
  },
  {
   "key": "Filter by file name or location",
   "zh": "按文件名或位置过滤",
   "refs": [
-   "TabSearchPanel.swift:2969"
+   "TabSearchPanel.swift:3043"
   ]
  },
  {
   "key": "Search {0}",
   "zh": "搜索{0}",
   "refs": [
-   "TabSearchPanel.swift:2971",
-   "TabSearchPanel.swift:2972"
+   "TabSearchPanel.swift:3045",
+   "TabSearchPanel.swift:3046"
   ]
  },
  {
   "key": "Search everything",
   "zh": "搜索全部",
   "refs": [
-   "TabSearchPanel.swift:2975"
+   "TabSearchPanel.swift:3049"
   ]
  },
  {
   "key": "Search browser tabs",
   "zh": "搜索浏览器标签",
   "refs": [
-   "TabSearchPanel.swift:2976"
+   "TabSearchPanel.swift:3050"
   ]
  },
  {
   "key": "Search the web",
   "zh": "搜索互联网内容",
   "refs": [
-   "TabSearchPanel.swift:2977"
+   "TabSearchPanel.swift:3051"
   ]
  },
  {
   "key": "Search history",
   "zh": "搜索历史记录",
   "refs": [
-   "TabSearchPanel.swift:2978"
+   "TabSearchPanel.swift:3052"
   ]
  },
  {
   "key": "Search browser bookmarks",
   "zh": "搜索浏览器书签",
   "refs": [
-   "TabSearchPanel.swift:2979"
+   "TabSearchPanel.swift:3053"
   ]
  },
  {
   "key": "Search recently closed tabs",
   "zh": "搜索最近关闭的标签",
   "refs": [
-   "TabSearchPanel.swift:2980"
+   "TabSearchPanel.swift:3054"
   ]
  },
  {
   "key": "Search favorite folders",
   "zh": "搜索收藏的文件夹",
   "refs": [
-   "TabSearchPanel.swift:2981"
+   "TabSearchPanel.swift:3055"
   ]
  },
  {
   "key": "Search apps",
   "zh": "搜索应用",
   "refs": [
-   "TabSearchPanel.swift:2982"
+   "TabSearchPanel.swift:3056"
   ]
  },
  {
   "key": "No app can open it",
   "zh": "没有能打开它的应用",
   "refs": [
-   "TabSearchPanel.swift:2990"
+   "TabSearchPanel.swift:3064"
   ]
  },
  {
   "key": "No matching apps",
   "zh": "没有匹配的应用",
   "refs": [
-   "TabSearchPanel.swift:2991",
-   "TabSearchPanel.swift:3018"
+   "TabSearchPanel.swift:3065",
+   "TabSearchPanel.swift:3092"
   ]
  },
  {
   "key": "No matching actions",
   "zh": "没有匹配的操作",
   "refs": [
-   "TabSearchPanel.swift:2993"
+   "TabSearchPanel.swift:3067"
   ]
  },
  {
   "key": "Loading processes",
   "zh": "正在读取进程",
   "refs": [
-   "TabSearchPanel.swift:2995"
+   "TabSearchPanel.swift:3069"
   ]
  },
  {
   "key": "No matching processes",
   "zh": "没有匹配的进程",
   "refs": [
-   "TabSearchPanel.swift:2996"
+   "TabSearchPanel.swift:3070"
   ]
  },
  {
   "key": "Couldn't read from Spotlight",
   "zh": "读不到 Spotlight 的记录",
   "refs": [
-   "TabSearchPanel.swift:3000"
+   "TabSearchPanel.swift:3074"
   ]
  },
  {
   "key": "No files opened in the last 30 days",
   "zh": "30 天内没有打开过的文件",
   "refs": [
-   "TabSearchPanel.swift:3001"
+   "TabSearchPanel.swift:3075"
   ]
  },
  {
   "key": "No matching files",
   "zh": "没有匹配的文件",
   "refs": [
-   "TabSearchPanel.swift:3002"
+   "TabSearchPanel.swift:3076"
   ]
  },
  {
   "key": "Couldn't load. Try again in a moment.",
   "zh": "取不到数据，过一会儿再试。",
   "refs": [
-   "TabSearchPanel.swift:3006"
+   "TabSearchPanel.swift:3080"
   ]
  },
  {
   "key": "Nothing here yet",
   "zh": "还没有内容",
   "refs": [
-   "TabSearchPanel.swift:3008"
+   "TabSearchPanel.swift:3082"
   ]
  },
  {
   "key": "No results",
   "zh": "没有匹配的结果",
   "refs": [
-   "TabSearchPanel.swift:3009"
+   "TabSearchPanel.swift:3083"
   ]
  },
  {
   "key": "No browser tabs yet",
   "zh": "还没有浏览器标签",
   "refs": [
-   "TabSearchPanel.swift:3012"
+   "TabSearchPanel.swift:3086"
   ]
  },
  {
   "key": "No matching browser tabs",
   "zh": "没有匹配的浏览器标签",
   "refs": [
-   "TabSearchPanel.swift:3012"
+   "TabSearchPanel.swift:3086"
   ]
  },
  {
   "key": "Type something to search for",
   "zh": "输入要搜的内容",
   "refs": [
-   "TabSearchPanel.swift:3013"
+   "TabSearchPanel.swift:3087"
   ]
  },
  {
   "key": "No history yet",
   "zh": "还没有历史记录",
   "refs": [
-   "TabSearchPanel.swift:3014"
+   "TabSearchPanel.swift:3088"
   ]
  },
  {
   "key": "No matching history",
   "zh": "没有匹配的历史记录",
   "refs": [
-   "TabSearchPanel.swift:3014"
+   "TabSearchPanel.swift:3088"
   ]
  },
  {
   "key": "No browser bookmarks yet",
   "zh": "还没有浏览器书签",
   "refs": [
-   "TabSearchPanel.swift:3015"
+   "TabSearchPanel.swift:3089"
   ]
  },
  {
   "key": "No matching browser bookmarks",
   "zh": "没有匹配的浏览器书签",
   "refs": [
-   "TabSearchPanel.swift:3015"
+   "TabSearchPanel.swift:3089"
   ]
  },
  {
   "key": "Nothing closed yet",
   "zh": "还没有关闭过标签",
   "refs": [
-   "TabSearchPanel.swift:3016"
+   "TabSearchPanel.swift:3090"
   ]
  },
  {
   "key": "No matching closed tabs",
   "zh": "没有匹配的已关闭标签",
   "refs": [
-   "TabSearchPanel.swift:3016"
+   "TabSearchPanel.swift:3090"
   ]
  },
  {
   "key": "No favorite folders yet. Add one from the menu bar.",
   "zh": "还没有收藏文件夹。状态栏菜单里可以添加。",
   "refs": [
-   "TabSearchPanel.swift:3017"
+   "TabSearchPanel.swift:3091"
   ]
  },
  {
   "key": "No matching folders",
   "zh": "没有匹配的文件夹",
   "refs": [
-   "TabSearchPanel.swift:3017"
+   "TabSearchPanel.swift:3091"
   ]
  },
  {
   "key": "Loading apps",
   "zh": "正在读取应用列表",
   "refs": [
-   "TabSearchPanel.swift:3018"
+   "TabSearchPanel.swift:3092"
   ]
  },
  {
   "key": "Extension update required",
   "zh": "扩展需要更新",
   "refs": [
-   "TabSearchPanel.swift:3036",
+   "TabSearchPanel.swift:3110",
    "main.swift:449"
   ]
  },
@@ -3171,143 +3171,143 @@
   "key": "Confirm",
   "zh": "确认",
   "refs": [
-   "TabSearchPanel.swift:3119"
+   "TabSearchPanel.swift:3193"
   ]
  },
  {
   "key": "{0} more",
   "zh": "还有 {0} 条",
   "refs": [
-   "TabSearchPanel.swift:3203"
+   "TabSearchPanel.swift:3277"
   ]
  },
  {
   "key": "Browser bookmark",
   "zh": "浏览器书签",
   "refs": [
-   "TabSearchPanel.swift:3537"
+   "TabSearchPanel.swift:3612"
   ]
  },
  {
   "key": "Folder",
   "zh": "文件夹",
   "refs": [
-   "TabSearchPanel.swift:3540"
+   "TabSearchPanel.swift:3615"
   ]
  },
  {
   "key": "Open “{0}”",
   "zh": "打开「{0}」",
   "refs": [
-   "TabSearchPanel.swift:3541"
+   "TabSearchPanel.swift:3616"
   ]
  },
  {
   "key": "{0} Web App",
   "zh": "{0} 网页应用",
   "refs": [
-   "TabSearchPanel.swift:3553"
+   "TabSearchPanel.swift:3628"
   ]
  },
  {
   "key": "Web App",
   "zh": "网页应用",
   "refs": [
-   "TabSearchPanel.swift:3554",
-   "TabSearchPanel.swift:3603"
+   "TabSearchPanel.swift:3629",
+   "TabSearchPanel.swift:3679"
   ]
  },
  {
   "key": "App",
   "zh": "应用",
   "refs": [
-   "TabSearchPanel.swift:3571",
-   "TabSearchPanel.swift:3603"
+   "TabSearchPanel.swift:3646",
+   "TabSearchPanel.swift:3679"
   ]
  },
  {
   "key": "{0} processes",
   "zh": "{0} 个进程",
   "refs": [
-   "TabSearchPanel.swift:3571"
+   "TabSearchPanel.swift:3646"
   ]
  },
  {
   "key": "Running",
   "zh": "运行中",
   "refs": [
-   "TabSearchPanel.swift:3694"
+   "TabSearchPanel.swift:3770"
   ]
  },
  {
   "key": "Press ↩ again to confirm",
   "zh": "再按 ↩ 确认",
   "refs": [
-   "TabSearchPanel.swift:3735"
+   "TabSearchPanel.swift:3811"
   ]
  },
  {
   "key": "Duplicate",
   "zh": "重复",
   "refs": [
-   "TabSearchPanel.swift:3765"
+   "TabSearchPanel.swift:3841"
   ]
  },
  {
   "key": "{0} more tab(s) with this page are open; ⌘↩ closes them",
   "zh": "还开着 {0} 个同样的页面，⌘↩ 可以一起关掉",
   "refs": [
-   "TabSearchPanel.swift:3771"
+   "TabSearchPanel.swift:3847"
   ]
  },
  {
   "key": "Current",
   "zh": "当前",
   "refs": [
-   "TabSearchPanel.swift:3775",
-   "TabSearchPanel.swift:3815"
+   "TabSearchPanel.swift:3851",
+   "TabSearchPanel.swift:3891"
   ]
  },
  {
   "key": "Exited",
   "zh": "已退出",
   "refs": [
-   "TabSearchPanel.swift:3825"
+   "TabSearchPanel.swift:3901"
   ]
  },
  {
   "key": "Quitting",
   "zh": "正在退出",
   "refs": [
-   "TabSearchPanel.swift:3829"
+   "TabSearchPanel.swift:3905"
   ]
  },
  {
   "key": "Killing",
   "zh": "正在结束",
   "refs": [
-   "TabSearchPanel.swift:3829"
+   "TabSearchPanel.swift:3905"
   ]
  },
  {
   "key": "Ports {0}",
   "zh": "端口 {0}",
   "refs": [
-   "TabSearchPanel.swift:4005"
+   "TabSearchPanel.swift:4081"
   ]
  },
  {
   "key": "Use Force Kill in the ⌘↩ actions.",
   "zh": "⌘↩ 里可以强制结束。",
   "refs": [
-   "TabSearchPanel.swift:4203"
+   "TabSearchPanel.swift:4279"
   ]
  },
  {
   "key": "iCloud Drive",
   "zh": "iCloud 云盘",
   "refs": [
-   "TabSearchPanel.swift:4417"
+   "TabSearchPanel.swift:4492"
   ]
  },
  {

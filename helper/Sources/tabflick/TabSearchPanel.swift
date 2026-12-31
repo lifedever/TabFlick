@@ -85,6 +85,8 @@ enum SearchRow: Identifiable {
     case action(SearchAction)
     /// 收藏的文件夹（回车用上次的方式打开，⌘↩ 选打开方式）
     case folder(FavoriteFolder)
+    /// 直接输入的文件或目录，回车使用系统默认打开方式，不套用收藏的偏好。
+    case path(SearchPath)
     /// 某个文件夹的一种打开方式（⌘↩ 展开后的列表）
     case opener(OpenerApp, FavoriteFolder)
     /// 已安装的 App（回车启动）
@@ -139,6 +141,7 @@ enum SearchRow: Identifiable {
         case .pluginItem(let r): return "plugin#\(r.pluginID)#\(r.id)"
         case .pluginAction(let a, let r): return "pluginact#\(a.id)#\(r.pluginID)#\(r.id)"
         case .file(let f):       return "file#" + f.path
+        case .path(let f):       return "path#" + f.path
         }
     }
 
@@ -153,6 +156,7 @@ enum SearchRow: Identifiable {
         case .url(let url, _):   return Self.siteKey(url)
         case .action(.siteSearch(let site, _)): return "site:" + site.host
         case .folder(let f):     return "file:" + f.path
+        case .path(let f):       return "file:" + f.path
         case .opener(let o, _):  return "file:" + o.path
         case .openWith(let o, _): return "file:" + o.path
         case .selection(let s):  return s.paths.first.map { "file:" + $0 } ?? ""
@@ -214,6 +218,7 @@ enum SearchRow: Identifiable {
         case .pluginItem(let r): return r.title
         case .pluginAction(let a, _): return a.title
         case .file(let f):       return f.name
+        case .path(let f):       return f.name
         }
     }
 
@@ -250,7 +255,7 @@ enum SearchRow: Identifiable {
         case .calculation:       return L10n.t("拷贝结果", "Copy result")
         case .pluginItem(let r): return r.actions.first?.title ?? L10n.t("打开", "Open")
         case .pluginAction(let a, _): return a.title
-        case .file:              return L10n.t("打开", "Open")
+        case .file, .path:       return L10n.t("打开", "Open")
         }
     }
 
@@ -271,7 +276,7 @@ enum SearchRow: Identifiable {
         case .window(let w):     return w.id
         // 换个浏览器打开也是「这个输入要的就是这一页」
         case .command(.primary, let target), .openWith(_, let target): return target.memoryIdentity
-        case .action, .command, .selection, .selectionOpener, .process, .calculation, .pluginItem, .pluginAction, .file: return nil
+        case .action, .command, .selection, .selectionOpener, .process, .calculation, .pluginItem, .pluginAction, .file, .path: return nil
         }
     }
 
@@ -307,6 +312,7 @@ enum SearchRow: Identifiable {
         case .selection(let s): return s.paths.first
         case .process(let p): return p.path
         case .file(let f):   return f.path
+        case .path(let f):   return f.path
         default:             return nil
         }
     }
@@ -520,8 +526,8 @@ enum SearchPick {
     case app(AppEntry)
     case appCommand(AppCommand, AppEntry?)
     case window(AppWindow)
-    /// 用默认的 App 打开一个最近打开过的文件
-    case file(RecentFile)
+    /// 最近文件或搜索框里输入的路径，由系统打开。
+    case file(URL)
 }
 
 // MARK: - 视图模型
@@ -800,7 +806,11 @@ final class TabSearchModel: ObservableObject {
             showPluginList(list.id, restoring: list)
             if let actions = state.actions { reopenActions(actions) }
         } else if let actions = state.actions {
-            reopenActions(actions)
+            if pathTask != nil, !rows.contains(where: { $0.id == actions.targetID }) {
+                pathIntent = .restore(actions)
+            } else {
+                reopenActions(actions)
+            }
         }
     }
 
@@ -870,6 +880,7 @@ final class TabSearchModel: ObservableObject {
         didSet {
             guard oldValue != query, !settingQueryQuietly else { return }
             armedID = nil
+            if !inSubList { lookupPath() }
             refilter(keepCursorOn: nil)
             // 插件列表里的输入交给插件去搜（不去问历史记录）
             if pluginListID != nil, actionTarget == nil {
@@ -1071,6 +1082,7 @@ final class TabSearchModel: ObservableObject {
     func select(_ next: SearchMode, keepCursorOn keep: String? = nil) {
         guard next != mode else { return }
         mode = next
+        lookupPath()
         refilter(keepCursorOn: keep)
         onModeChange?(next)
     }
@@ -1196,6 +1208,65 @@ final class TabSearchModel: ObservableObject {
         }
     }
 
+    private var pathHit: SearchPath?
+    private(set) var pathTask: Task<Void, Never>?
+    private enum PathIntent { case open, actions, restore(SubState.Actions) }
+    private var pathIntent: PathIntent?
+
+    func cancelPathLookup() {
+        pathTask?.cancel()
+        pathTask = nil
+        pathIntent = nil
+        pathHit = nil
+    }
+
+    /// 目录可能在外接盘上。只在主列表输入变化时查一次，MRU 和历史回包沿用结果。
+    private func lookupPath() {
+        cancelPathLookup()
+        guard mode == .all, let candidate = SearchPath.candidate(query) else { return }
+        pathTask = Task { [weak self] in
+            guard !Task.isCancelled else { return }
+            let hit = await withCheckedContinuation { continuation in
+                DispatchQueue.global(qos: .userInitiated).async {
+                    continuation.resume(returning: SearchPath.resolve(candidate))
+                }
+            }
+            guard !Task.isCancelled, let self else { return }
+            self.pathTask = nil
+            let intent = self.pathIntent
+            self.pathIntent = nil
+            self.pathHit = hit
+            guard !self.inSubList, hit != nil else { return }
+            self.refreshInPlace(keep: self.selectedRow?.id, previousIndex: self.cursor)
+            guard !self.cursorTouched else { return }
+            switch intent {
+            case .open: self.submit()
+            case .actions: self.showActions()
+            case .restore(let actions): self.reopenActions(actions)
+            case nil: break
+            }
+        }
+    }
+
+    /// 粘贴后立即回车时等本次检查完成，避免把本地路径发给搜索引擎。
+    func submit() {
+        if pathTask != nil, !cursorTouched, !inSubList {
+            pathIntent = .open
+        } else if let row = selectedRow {
+            onPick?(row)
+        }
+    }
+
+    func quickPick(_ index: Int) {
+        if index == 0, pathTask != nil, !inSubList {
+            // ⌘1 明确选第一行，覆盖此前的悬停或方向键选择。
+            setCursor(0, source: .keyboard, touched: false)
+            pathIntent = .open
+        } else if rows.indices.contains(index) {
+            onPick?(rows[index])
+        }
+    }
+
     /// 游标所在的那一行（没有行时 nil）。
     var selectedRow: SearchRow? { rows.indices.contains(cursor) ? rows[cursor] : nil }
 
@@ -1213,6 +1284,10 @@ final class TabSearchModel: ObservableObject {
     /// ⌘↩：展开游标那一行的操作。这一行没有二级（搜索、网址直达、操作本身）就什么都不做。
     @discardableResult
     func showActions() -> Bool {
+        if pathTask != nil, !cursorTouched, !inSubList {
+            pathIntent = .actions
+            return false
+        }
         guard actionTarget == nil, let target = selectedRow, hasActions(target) else { return false }
         armedID = nil
         savedQuery = query
@@ -1774,6 +1849,8 @@ final class TabSearchModel: ObservableObject {
         case .pluginItem(let row):
             // 插件给的动作，原样排（插件自己把回车的那个放第一、删除类放最后）
             return row.actions.map { .pluginAction($0, row) }
+        case .path:
+            return [RowCommand.primary, .revealInFinder, .copyPath].map { .command($0, target) }
         case .file:
             // 打开（= 回车）→ 打开方式… → 显示类 → 拷贝类（同 App 那一行：显示类在拷贝类前面）
             return [RowCommand.primary, .openWithApp, .revealInFinder, .getInfo, .copyFile, .copyPath]
@@ -2114,8 +2191,8 @@ final class TabSearchModel: ObservableObject {
         // 插件 / 应用 / 操作这几段拿排在最前那段的段首来比（打「cen」时是「居中」）：只比 App 的话，标题里带
         // 「cen」的标签会被挑到它前面。这几段本来就排在其他段前面，所以它们自己永远不会被提走
         //（在场时就是 `leaders.first`）。
-        var topHit: SearchRow?
-        if sitePrefix == nil && !builtinHits.contains(where: { calledByName($0, trimmed) }) {
+        var topHit = pathHit.map(SearchRow.path)
+        if topHit == nil && sitePrefix == nil && !builtinHits.contains(where: { calledByName($0, trimmed) }) {
             let contenders = liveHits.isEmpty
                 ? [front.rows, folderHits, liveHits, closedHits, bookmarkHits, historyHits]
                 : [front.rows, folderHits, liveHits]
@@ -2737,10 +2814,7 @@ private struct TabSearchView: View {
                             placeholder: placeholder,
                             handle: fieldHandle,
                             onMove: { model.move($0) },
-                            onSubmit: {
-                                guard model.rows.indices.contains(model.cursor) else { return }
-                                model.onPick?(model.rows[model.cursor])
-                            },
+                            onSubmit: { model.submit() },
                             onCancel: { if !model.escape() { onCancel() } },
                             onTab: { model.tabPressed($0) },
                             onDeleteWhenEmpty: {
@@ -3345,13 +3419,13 @@ private struct SearchRowIcon: View {
             } else {
                 ActionTile(symbol: command.symbol, tint: .gray, side: tileSide)
             }
-        case .folder, .opener, .openWith, .selection, .selectionOpener, .app, .appCommand, .window, .process, .calculation, .file:
+        case .folder, .opener, .openWith, .selection, .selectionOpener, .app, .appCommand, .window, .process, .calculation, .file, .path:
             // 本机文件 / App 的图标由 iconProvider 同步取（`file:` 键）；命令画它那个 App 的图标，
             // 计算结果画「计算器」的
             if let icon {
                 let isApp: Bool = {
                     switch row {
-                    case .folder, .selection, .file: return false
+                    case .folder, .selection, .file, .path: return false
                     default: return true
                     }
                 }()
@@ -3361,6 +3435,7 @@ private struct SearchRowIcon: View {
                 Image(systemName: {
                     switch row {
                     case .folder:    return "folder"
+                    case .path(let f): return f.isDirectory ? "folder" : "doc"
                     case .selection, .file: return "doc"
                     case .process(let p) where !p.isApp: return "terminal"
                     case .calculation: return "plus.forwardslash.minus"
@@ -3576,6 +3651,7 @@ private struct SearchRowView: View {
         case .pluginItem(let r): return r.subtitle ?? ""
         // 所在位置（家目录写成 ~，iCloud 云盘写「iCloud 云盘」），同名文件靠它分
         case .file(let f):       return f.folder
+        case .path(let f):       return (f.path as NSString).abbreviatingWithTildeInPath
         case .command, .openWith, .selection, .selectionOpener, .calculation, .pluginAction: return ""
         }
     }
@@ -3798,7 +3874,7 @@ private struct SearchRowView: View {
                         .font(.system(size: 10))
                         .foregroundStyle(Color.primary.opacity(0.30))
                 }
-            case .action, .opener:
+            case .action, .opener, .path:
                 Image(systemName: "return")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Color.primary.opacity(0.30))
@@ -4396,12 +4472,11 @@ final class TabSearchPanel {
             case .process:           break   // 上面已处理
             case .calculation:       break   // 上面已处理
             case .pluginItem, .pluginAction: break   // 上面已处理
-            case .file(let f):       pick?(.file(f))
+            case .file(let f):       pick?(.file(URL(fileURLWithPath: f.path, isDirectory: false)))
+            case .path(let f):       pick?(.file(URL(fileURLWithPath: f.path, isDirectory: f.isDirectory)))
             }
         }
-        model.memory = SearchMemory.shared
-        // 推荐的账（model.suggestions）由 MRUController 接：官网素材的样例程序也建这个面板，
-        // 不该读写、更不该画出本机真实的推荐
+        // 搜索记忆和推荐由 MRUController 接，离线测试和官网样例不读用户数据。
         // 进程列表开着才采样，关了就停
         model.onProcessesChange = { [weak self] open in
             guard let self else { return }
@@ -4560,6 +4635,7 @@ final class TabSearchPanel {
             model.closeProcesses()
             model.closePluginList()
             model.closeRecentFiles()
+            model.cancelPathLookup()
             model.disarm()
         }
         lastSession = Session(closedAt: Date(), completed: closingAfterPick, global: isGlobal,
@@ -4699,9 +4775,7 @@ final class TabSearchPanel {
             }
             guard let chars = event.charactersIgnoringModifiers else { return event }
             if let n = Int(chars), (1...kSearchQuickPickCount).contains(n) {
-                if self.model.rows.indices.contains(n - 1) {
-                    self.model.onPick?(self.model.rows[n - 1])
-                }
+                self.model.quickPick(n - 1)
                 return nil
             }
             if chars == "," {

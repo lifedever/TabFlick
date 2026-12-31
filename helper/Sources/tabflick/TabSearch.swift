@@ -1,5 +1,40 @@
 import Foundation
 
+/// 搜索框直接输入的本地路径。和收藏、Spotlight 记录无关。
+struct SearchPath: Equatable {
+    let path: String
+    let isDirectory: Bool
+    var name: String { (path as NSString).lastPathComponent }
+
+    /// 只解析写法，不在按键时访问文件系统。
+    static func candidate(_ query: String) -> String? {
+        var text = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.count >= 2, let quote = text.first, quote == text.last, quote == "'" || quote == "\"" {
+            text = String(text.dropFirst().dropLast())
+        }
+        if text.hasPrefix(#"\~/"#) { text.removeFirst() }
+        if text.hasPrefix("file:///"), let url = URL(string: text) {
+            text = url.path
+        }
+        guard text.hasPrefix("/") || text == "~" || text.hasPrefix("~/") else { return nil }
+        return text
+    }
+
+    /// 只查指定项，不列目录。终端里拷来的转义空格先按原名找，避免覆盖真有反斜杠的文件。
+    static func resolve(_ candidate: String) -> SearchPath? {
+        let expanded = (candidate as NSString).expandingTildeInPath
+        func match(_ path: String) -> SearchPath? {
+            var directory: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: path, isDirectory: &directory) else { return nil }
+            return SearchPath(path: URL(fileURLWithPath: path, isDirectory: directory.boolValue).path,
+                              isDirectory: directory.boolValue)
+        }
+        if let result = match(expanded) { return result }
+        guard expanded.contains(#"\ "#) else { return nil }
+        return match(expanded.replacingOccurrences(of: #"\ "#, with: " "))
+    }
+}
+
 /// 标签搜索的候选项。只带匹配要用的字段，好脱离 app 编译校验
 ///（见 checks/tab-search-check.swift）。
 struct SearchCandidate {
