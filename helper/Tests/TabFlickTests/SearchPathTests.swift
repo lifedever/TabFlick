@@ -4,6 +4,36 @@ import Testing
 
 @MainActor
 struct SearchPathTests {
+    @Test func selectionUsesOnlyInjectedMemory() async {
+        // shared 首次访问就绑定磁盘文件。用独立进程和临时家目录，回归时也不会写用户的记忆。
+        await #expect(processExitsWith: .success) {
+            let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try FileManager.default.createDirectory(at: home, withIntermediateDirectories: false)
+            defer { try? FileManager.default.removeItem(at: home) }
+            setenv("CFFIXED_USER_HOME", home.path, 1)
+            try #require(FileManager.default.homeDirectoryForCurrentUser.resolvingSymlinksInPath().path
+                         == home.resolvingSymlinksInPath().path)
+            try await MainActor.run {
+                let panel = TabSearchPanel()
+                let model = panel.model
+                var picked: String?
+                panel.pickHandler = { if case .url(let url, _) = $0 { picked = url } }
+                model.query = "example.org"
+                let identity = try #require(model.selectedRow?.memoryIdentity)
+                try #require(model.memory == nil)
+                model.submit()
+                try #require(picked == identity)
+                try #require(SearchMemory.shared.table.isEmpty)
+
+                let memory = SearchMemory(file: nil)
+                model.memory = memory
+                model.quickPick(0)
+                try #require(memory.table["example.org"]?[identity]?.count == 1)
+                try #require(SearchMemory.shared.table.isEmpty)
+            }
+        }
+    }
+
     @Test(arguments: ["~", "~/", #"\~/"#])
     func home(_ input: String) async {
         let model = TabSearchModel()

@@ -4397,7 +4397,7 @@ final class TabSearchPanel {
             }
             // 记住「这个输入选了它」，下次同样的输入它往前排；首页「推荐」另记一份（没输入时点的也算）
             if let identity = row.memoryIdentity {
-                SearchMemory.shared.record(query: self.model.baseQuery, identity: identity)
+                self.model.memory?.record(query: self.model.baseQuery, identity: identity)
                 if let entry = row.suggestionEntry {
                     self.model.suggestions?.record(identity: identity, kind: entry.kind, title: entry.title)
                 }
