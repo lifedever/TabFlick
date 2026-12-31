@@ -61,7 +61,9 @@ struct SearchMemoryCheck {
 
         // 每个输入只留 8 条：留分量大的
         var many = M.Table()
-        for i in 0..<9 {
+        // 第九条第一次加入时的权重为 1。让最旧的一条先衰减，避免同分时依赖字典顺序。
+        many = M.recording(many, query: "x", identity: "id0", now: now - 30 * day)
+        for i in 1..<9 {
             for _ in 0...i { many = M.recording(many, query: "x", identity: "id\(i)", now: now) }
         }
         check("每个输入最多 8 条", many["x"]?.count == 8)
